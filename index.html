@@ -62,7 +62,13 @@
 .summary{background:#fff;border:1px solid #d8dad3;border-radius:9px;color:#171918;padding:16px;font-size:13px;line-height:1.8}
 #p2 .eyebrow,#p3 .eyebrow{margin-bottom:12px}
 #p3 .muted{color:#4f5751}
-.success{background:#f7f6f1;border-radius:10px;padding:18px}
+.success{background:#f7f6f1;border-radius:16px;padding:34px 28px;width:min(560px,calc(100vw - 36px));max-height:calc(100vh - 36px);overflow:auto;margin:auto;text-align:center;box-shadow:0 24px 90px #0008}
+.backdrop.confirmation-mode .modal{display:none}
+.backdrop.confirmation-mode{display:grid;place-items:center}
+.calendar-nav{display:grid;place-items:center;flex:0 0 34px}
+.calendar-nav::before{left:50%;top:50%;margin:0;transform:translate(-50%,-50%) translateX(1px) rotate(45deg)}
+.calendar-nav:first-child::before{transform:translate(-50%,-50%) translateX(-1px) rotate(-135deg)}
+.calendar-nav:last-child::before{transform:translate(-50%,-50%) translateX(1px) rotate(45deg)}
 @media(max-width:620px){.booking-head{display:block}.booking-progress span{padding:8px 9px;font-size:9px}.booking-grid{grid-template-columns:1fr}.booking-card{grid-template-columns:76px minmax(0,1fr)}.booking-card .gear-visual{height:76px}.booking-dates,.booking-details{grid-template-columns:1fr}.modalfoot{align-items:stretch;flex-direction:column}.modalfoot .btn{width:100%}.modalfoot .backbtn{align-self:flex-start}.booking-total strong{font-size:18px}}
 
 
@@ -235,13 +241,14 @@
 <button class="booking-card" data-item="Helmet + goggles" onclick="toggle('Helmet + goggles',1500,this)"><span class="gear-visual"><img alt="Helmet + goggles icon" class="gear-icon-img" src="assets/images/site/visual-13.webp"/></span><span class="gear-copy"><b data-i18n="Helmet + goggles">Helmet + goggles</b><small data-i18n="Protective gear set">Protective gear set</small><strong data-i18n="1,500 AMD / day">1,500 AMD / day</strong><span class="photo-pending" data-i18n="Product photo coming soon">Product photo coming soon</span></span><span class="tick">✓</span></button>
 </div>
 <div class="field full"><label data-i18n="Sizes / notes (optional)" for="size">Sizes / notes (optional)</label><input data-i18n-placeholder="e.g. boot size 42, height 178 cm" id="size" placeholder="e.g. boot size 42, height 178 cm"/></div>
+<div class="modalfoot browse-continue"><span class="muted" data-i18n="Demo booking · no payment will be taken">Demo booking · no payment will be taken</span><button class="btn" type="button" onclick="next(2)">Continue →</button></div>
 </div>
 <div class="booking-total"><div><small data-i18n="Selected package · estimated total" id="estimateLabel">Selected package · estimated total</small><span data-i18n="1 day · change dates above" id="estimateNote">1 day · change dates above</span></div><strong id="estimate">15,000 AMD</strong></div>
-<div class="modalfoot browse-continue"><span class="muted" data-i18n="Demo booking · no payment will be taken">Demo booking · no payment will be taken</span><button class="btn" type="button" onclick="next(2)">Continue →</button></div>
 </div>
 </div>
 <div id="p2" style="display:none"><div class="eyebrow" data-i18n="02 / YOUR DETAILS">02 / YOUR DETAILS</div><h3 data-i18n="Who’s booking?" style="font-size:24px;margin:0 0 6px">Who’s booking?</h3><p class="muted" data-i18n="Just the essentials so the rental team can contact you.">Just the essentials so the rental team can contact you.</p><div class="booking-details"><div class="field"><label data-i18n="Full name" for="name">Full name</label><input data-i18n-placeholder="Your name" id="name" placeholder="Your name"/></div><div class="field"><label data-i18n="Phone" for="phone">Phone</label><input data-i18n-placeholder="+374 ..." id="phone" placeholder="+374 ..."/></div><div class="field full"><label data-i18n="Email (optional)" for="email">Email (optional)</label><input data-i18n-placeholder="you@example.com" id="email" placeholder="you@example.com" type="email"/></div></div><div class="summary" id="sum2"></div><div class="modalfoot"><button class="backbtn" data-i18n="← Back to gear" onclick="next(1)">← Back to gear</button><button class="btn" data-i18n="Review booking →" onclick="next(3)">Review booking →</button></div></div>
 <div id="p3" style="display:none"><div class="eyebrow" data-i18n="03 / REVIEW YOUR BOOKING">03 / REVIEW YOUR BOOKING</div><h3 data-i18n="Everything look right?" style="font-size:24px;margin:0 0 6px">Everything look right?</h3><div class="summary" id="sum3"></div><p class="muted" data-i18n="On the real website, available inventory would be checked instantly and you would pay the full amount online. This prototype only demonstrates the flow.">On the real website, available inventory would be checked instantly and you would pay the full amount online. This prototype only demonstrates the flow.</p><div class="modalfoot"><button class="backbtn" data-i18n="← Edit details" onclick="next(2)">← Edit details</button><button class="btn" data-i18n="Confirm demo booking ↗" onclick="pay()">Confirm demo booking ↗</button></div></div>
+</div>
 </div>
 <div class="success" id="success" style="display:none"><div class="check">✓</div><div class="kicker" data-i18n="DEMO CONFIRMATION">DEMO CONFIRMATION</div><h2>BOOKING<br/>PREVIEWED.</h2><p class="muted" data-i18n="No real reservation or payment was made." id="successMsg">No real reservation or payment was made.</p><button class="btn dark" data-i18n="Back to RealDop" onclick="closeBooking()">Back to RealDop</button></div>
 </div></div>
@@ -310,7 +317,7 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
   document.getElementById('start').value='';document.getElementById('end').value='';calendarDraft={start:'',end:''};calendarAnchor='';calendarMonth=new Date(todayLocal.getFullYear(),todayLocal.getMonth(),1);
   beginBookingJourney();next(1);renderCalendar();
  }
- function closeBooking(){document.getElementById('backdrop').classList.remove('open');document.body.style.overflow='';document.getElementById('flow').style.display='block';document.getElementById('success').style.display='none';next(1)}
+ function closeBooking(){document.getElementById('backdrop').classList.remove('open','confirmation-mode');document.body.style.overflow='';document.getElementById('flow').style.display='block';document.getElementById('success').style.display='none';next(1)}
  function setMode(mode){kind=mode;rentalOrder.entryMethod=mode;document.getElementById('packs').style.display=mode==='package'?'grid':'none';document.getElementById('items').style.display=mode==='individual'?'grid':'none';document.getElementById('modePackage').classList.toggle('active',mode==='package');document.getElementById('modeIndividual').classList.toggle('active',mode==='individual');if(mode==='package'){pkg='Snowboard Full Ride';daily=15000;}else if(!items.length){items=[['Snowboard',7500]];}syncCards();update()}
  function selectPackage(name,price,el){pkg=name;daily=price;document.querySelectorAll('#packs .booking-card').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');update()}
  function syncCards(){document.querySelectorAll('#items .booking-card').forEach(el=>{let name=el.dataset.item;el.classList.toggle('selected',items.some(x=>x[0]===name))});document.querySelectorAll('#packs .booking-card').forEach(el=>el.classList.toggle('selected',el.querySelector('b')?.textContent===pkg))}
@@ -429,7 +436,7 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
   if(n===2)document.getElementById('sum2').innerHTML=`<b>${chosen()}</b><br>${document.getElementById('start').value} → ${document.getElementById('end').value}<br>${totalLabel} <b>${fmt(price()*days())}</b>`;
   update();
  }
- function pay(){document.getElementById('p1').style.display='none';document.getElementById('p2').style.display='none';document.getElementById('p3').style.display='none';document.getElementById('flow').style.display='none';document.getElementById('success').style.display='block';document.getElementById('successMsg').textContent=(currentLang==='ru'?'Спасибо, ':currentLang==='hy'?'Շնորհակալություն, ':'Thanks, ')+document.getElementById('name').value+(currentLang==='ru'?'. Это только демонстрационное подтверждение. Реальное бронирование или оплата не создавались.':currentLang==='hy'?'։ Սա միայն ցուցադրական հաստատում է։ Իրական ամրագրում կամ վճարում չի կատարվել.':'. This is a demo confirmation only. No real reservation or payment was created.')}
+ function pay(){document.getElementById('flow').style.display='none';document.getElementById('backdrop').classList.add('confirmation-mode');document.getElementById('success').style.display='block';document.getElementById('successMsg').textContent=(currentLang==='ru'?'Спасибо, ':currentLang==='hy'?'Շնորհակալություն, ':'Thanks, ')+document.getElementById('name').value+(currentLang==='ru'?'. Это только демонстрационное подтверждение. Реальное бронирование или оплата не создавались.':currentLang==='hy'?'։ Սա միայն ցուցադրական հաստատում է։ Իրական ամրագրում կամ վճարում չի կատարվել.':'. This is a demo confirmation only. No real reservation or payment was created.')}
 let timer;function toast(t){let n=document.getElementById('notice');n.textContent=t;n.style.background='#f06422';clearTimeout(timer);timer=setTimeout(()=>{n.textContent='CONCEPT PREVIEW · DEMO INVENTORY · PAYMENT SIMULATED';n.style.background='#171918'},2500)}
 
 
