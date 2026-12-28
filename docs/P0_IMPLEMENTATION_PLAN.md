@@ -1,8 +1,8 @@
 # RealDop — P0 Technical Implementation Plan
 
 **Document status:** Approved implementation baseline  
-**Version:** 1.0  
-**Last updated:** 2026-12-28  
+**Version:** 1.1  
+**Last updated:** 2026-12-29  
 **Repository:** [ErnestBaghramyan/Realdop_concept](https://github.com/ErnestBaghramyan/Realdop_concept)  
 **Related documents:** [PRD](./REALDOP_PRD.md) · [Implementation Gap Analysis](./IMPLEMENTATION_GAP_ANALYSIS_V1.md)
 
@@ -145,12 +145,36 @@ The basket is shared across package and custom-building paths. It must support t
 
 ### 4.2 Custom setups
 
-- Customers can create multiple setups in one order.
-- Display sequential labels: Setup 1, Setup 2, etc.
-- A setup remains in the basket while incomplete, with missing required components clearly identified.
-- Incomplete setups may remain while browsing but block final demo booking confirmation until resolved.
-- Product additions must target the active/selected setup, not an implicit generic list.
-- P0 should preserve product-specific configuration rules already defined in the PRD; do not invent compatibility rules.
+Each setup is an independent group with a stable ID, sequential display label, type (snowboard or ski), component lines, structured attributes, and derived validation status.
+
+**Snowboard setup**
+- Required: one snowboard and one pair of snowboard boots.
+- Optional: helmet, goggles, clothing, and explicitly compatible accessories.
+
+**Ski setup**
+- Required: one pair of skis and one pair of ski boots.
+- Optional: poles (unless product/package configuration makes them required), helmet, goggles, clothing, and explicitly compatible accessories.
+
+**Composition rules**
+- Snowboard boots and ski boots are distinct product types. Never show one generic Boots item as satisfying either setup.
+- A snowboard setup and a ski setup in the same order each require their own boots.
+- Multiple setups of the same or different types are supported; each has its own components and status.
+- Optional accessories belong to the selected setup or may be added as standalone lines. They do not satisfy required components in another setup.
+- Standalone products remain valid without a setup when their product configuration permits it.
+
+**Product attributes**
+- Snowboard: board size/length when the product has size variants.
+- Skis: ski size/length when the product has size variants.
+- Snowboard boots: boot size required.
+- Ski boots: boot size required.
+- Helmet: size required when variants exist; otherwise require a fitting-needed acknowledgement.
+- Poles: length/size required when configured as a mandatory variant.
+- Clothing: size required when variants exist.
+- Goggles and notes are optional unless a specific product configuration declares a required variant.
+- Height/weight are not universal required fields. Collect only when a documented product fitting rule requires them.
+- A generic notes field cannot replace a structured required attribute.
+
+A product configuration must define its compatible setup types, component role (required/optional/standalone), variants, required attributes, standalone eligibility, and price/quantity constraints.
 
 ### 4.3 Standalone products
 
@@ -186,17 +210,33 @@ Requirements:
 
 ## 6. State derivation and validation
 
-The interface should derive the following from `rentalOrder`:
+The interface should derive the following from rentalOrder:
 
 - Whether dates are valid and confirmed.
 - Whether the order has any selections.
 - Whether each package/setup/standalone line is complete.
-- Which required setup components are missing.
+- Which required setup components or attributes are missing.
 - Which selections need availability revalidation after a date change.
 - Whether the order can proceed to review/confirmation.
 - The displayed order summary and estimated total.
 
-For the static prototype, validation can be client-side and based only on available demo data. Keep the code structured so a future backend can replace the demo validation, but do not simulate a real inventory hold or confirmed reservation.
+Setup statuses:
+- Incomplete: a required component is missing.
+- Needs details: a required size/variant/attribute is missing.
+- Ready: all required components and attributes are complete.
+
+Validation rules:
+1. Snowboard setup requires snowboard + snowboard boots.
+2. Ski setup requires skis + ski boots.
+3. Required variants/attributes block final review until supplied.
+4. Optional components and notes never block progression.
+5. Incomplete setups may remain while browsing but must display missing items and a direct completion action.
+6. Each setup validates independently; any blocking issue prevents order review/confirmation.
+7. Standalone products follow their own product-level required-attribute rules.
+8. Never silently add, remove, or substitute a component to make a setup appear complete.
+9. Final review groups components under their setup and displays selected variants, quantities, and unresolved issues.
+
+For the static prototype, validation is client-side and based only on demo data. Do not simulate a real inventory hold or confirmed reservation.
 
 ## 7. Implementation sequence
 
@@ -283,3 +323,4 @@ The current prototype must continue to state honestly that demo confirmation is 
 | Version | Date | Changes |
 |---|---|---|
 | 1.0 | 2026-12-28 | Initial approved P0 architecture, shared rental-order model, booking journey, unified calendar behavior, basket requirements, catalogue integration, implementation sequence, acceptance tests, and exclusions. |
+| 1.1 | 2026-12-29 | Defined snowboard/ski setup composition, distinct boot types, optional components, product attributes, setup status, and blocking validation rules. |
