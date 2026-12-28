@@ -365,7 +365,7 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
   const first=new Date(y,m,1),offset=(first.getDay()+6)%7,gridStart=new Date(y,m,1-offset),htmlDays=[];
   for(let i=0;i<42;i++){let d=new Date(gridStart);d.setDate(gridStart.getDate()+i);let iso=isoLocal(d),outside=d.getMonth()!==m,disabled=d<todayLocal,selected=calendarDraft.start&&calendarDraft.end&&dateBetween(calendarDraft.start,calendarDraft.end,iso),isStart=iso===calendarDraft.start,isEnd=iso===calendarDraft.end;
    let cls=['calendar-day',outside?'outside':'',selected?'range':'',isStart?'start':'',isEnd?'end':'',iso===isoLocal(todayLocal)?'today':''].filter(Boolean).join(' ');
-   htmlDays.push(`<button type="button" class="${cls}" data-date="${iso}" ${disabled?'disabled':''} onpointerdown="startCalendarDrag('${iso}',event)" onpointerenter="moveCalendarDrag('${iso}')" onpointerup="endCalendarDrag()" onclick="chooseCalendarDate('${iso}')">${d.getDate()}</button>`);
+   htmlDays.push(`<button type="button" class="${cls}" data-date="${iso}" ${disabled?'disabled':''} onpointerdown="startCalendarDrag('${iso}',event)" onpointerenter="moveCalendarDrag('${iso}')" onpointerup="endCalendarDrag()" onclick="if(event.detail===0)chooseCalendarDate('${iso}')">${d.getDate()}</button>`);
   }
   document.getElementById('calendarDays').innerHTML=htmlDays.join('');
   document.getElementById('calendarHint').textContent='Select one day or drag across dates to choose a rental period.';
