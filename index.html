@@ -150,6 +150,12 @@
 #bookingBrowseStage .booking-grid{gap:18px;margin-bottom:26px}
 #bookingBrowseStage .field.full{clear:both;margin-top:8px;position:relative}
 .browse-stage-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+.booking-progress-row{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:0 0 28px}
+.booking-progress-row .booking-progress{margin:0}
+.booking-stage-back{border:0;background:transparent;color:var(--ink);font:inherit;font-size:13px;font-weight:800;white-space:nowrap;cursor:pointer;padding:10px 0}
+.browse-continue{margin-top:20px}
+@media(max-width:600px){.booking-progress-row{align-items:flex-start;flex-wrap:wrap}.booking-progress-row .booking-progress{flex:1 1 100%}.booking-stage-back{margin-left:auto}}
+
 .browse-selected-type{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
 .method-continue{margin-top:20px}
 .calendar-toolbar{display:grid;grid-template-columns:42px minmax(92px,1fr) minmax(92px,1fr) 42px;align-items:center;justify-items:center;gap:12px}
@@ -187,7 +193,7 @@
 <div class="backdrop" id="backdrop"><div class="modal"><button aria-label="Close booking" class="close" onclick="closeBooking()">×</button>
 <div id="flow">
 <div class="booking-head"><div><div class="kicker" data-i18n="REALDOP / RENTAL BOOKING">REALDOP / RENTAL BOOKING</div><h2>CHOOSE YOUR<br/>GEAR.</h2><p class="muted" data-i18n="Pick a ready-made set or select only the pieces you need. You’ll see your choices and total before confirming.">Pick a ready-made set or select only the pieces you need. You’ll see your choices and total before confirming.</p></div></div>
-<div class="booking-progress"><span class="active" data-i18n="1 · Gear &amp; dates" id="st1">1 · Gear &amp; dates</span><span data-i18n="2 · Your details" id="st2">2 · Your details</span><span data-i18n="3 · Review" id="st3">3 · Review</span></div>
+<div class="booking-progress-row"><div class="booking-progress"><span class="active" data-i18n="1 · Gear &amp; dates" id="st1">1 · Gear &amp; dates</span><span data-i18n="2 · Your details" id="st2">2 · Your details</span><span data-i18n="3 · Review" id="st3">3 · Review</span></div><button class="booking-stage-back" id="bookingStageBack" type="button" onclick="goBackBookingStage()" style="display:none">← Back</button></div>
 <div id="p1">
 <div id="bookingMethodStage">
 <div class="booking-section-title" data-i18n="How do you want to rent?">How do you want to rent?</div>
@@ -214,10 +220,10 @@
 <input aria-label="Rental start date" class="date-native" id="start" type="date"/>
 <input aria-label="Rental end date" class="date-native" id="end" type="date"/>
 </div>
-<div class="modalfoot"><button class="backbtn" onclick="backToMethod()" type="button">← Back</button><button class="btn" onclick="confirmCalendarSelection()" type="button">Confirm dates →</button></div>
+<div class="modalfoot"><span></span><button class="btn" onclick="confirmCalendarSelection()" type="button">Confirm dates →</button></div>
 </div>
 <div id="bookingBrowseStage" style="display:none">
-<div class="browse-stage-toolbar"><span class="browse-selected-type" id="browseSelectedType">Ready-made packages</span><button type="button" class="backbtn" onclick="backToDates()">← Back to dates</button></div>
+<div class="browse-stage-toolbar"><span class="browse-selected-type" id="browseSelectedType">Ready-made packages</span></div>
 <div class="booking-grid" id="packs">
 <button class="booking-card selected" onclick="selectPackage('Snowboard Full Ride',15000,this)"><span class="gear-visual"><img alt="Snowboard icon" class="gear-icon-img" src="assets/images/site/visual-10.webp"></span><span class="gear-copy"><b data-i18n="Snowboard Full Ride">Snowboard Full Ride</b><small data-i18n="Snowboard · boots · helmet">Snowboard · boots · helmet</small><strong data-i18n="15,000 AMD / day">15,000 AMD / day</strong><span class="photo-pending" data-i18n="Product photo coming soon">Product photo coming soon</span></span><span class="tick">✓</span></button>
 <button class="booking-card" onclick="selectPackage('Ski Full Ride',15000,this)"><span class="gear-visual"><img alt="Ski set icon" class="gear-icon-img" src="assets/images/site/visual-11.webp"></span><span class="gear-copy"><b data-i18n="Ski Full Ride">Ski Full Ride</b><small data-i18n="Skis · poles · boots · helmet">Skis · poles · boots · helmet</small><strong data-i18n="15,000 AMD / day">15,000 AMD / day</strong><span class="photo-pending" data-i18n="Product photo coming soon">Product photo coming soon</span></span><span class="tick">✓</span></button>
@@ -231,7 +237,7 @@
 <div class="field full"><label data-i18n="Sizes / notes (optional)" for="size">Sizes / notes (optional)</label><input data-i18n-placeholder="e.g. boot size 42, height 178 cm" id="size" placeholder="e.g. boot size 42, height 178 cm"/></div>
 </div>
 <div class="booking-total"><div><small data-i18n="Selected package · estimated total" id="estimateLabel">Selected package · estimated total</small><span data-i18n="1 day · change dates above" id="estimateNote">1 day · change dates above</span></div><strong id="estimate">15,000 AMD</strong></div>
-<div class="modalfoot"><span class="muted" data-i18n="Demo booking · no payment will be taken">Demo booking · no payment will be taken</span></div>
+<div class="modalfoot browse-continue"><span class="muted" data-i18n="Demo booking · no payment will be taken">Demo booking · no payment will be taken</span><button class="btn" type="button" onclick="next(2)">Continue →</button></div>
 </div>
 </div>
 <div id="p2" style="display:none"><div class="eyebrow" data-i18n="02 / YOUR DETAILS">02 / YOUR DETAILS</div><h3 data-i18n="Who’s booking?" style="font-size:24px;margin:0 0 6px">Who’s booking?</h3><p class="muted" data-i18n="Just the essentials so the rental team can contact you.">Just the essentials so the rental team can contact you.</p><div class="booking-details"><div class="field"><label data-i18n="Full name" for="name">Full name</label><input data-i18n-placeholder="Your name" id="name" placeholder="Your name"/></div><div class="field"><label data-i18n="Phone" for="phone">Phone</label><input data-i18n-placeholder="+374 ..." id="phone" placeholder="+374 ..."/></div><div class="field full"><label data-i18n="Email (optional)" for="email">Email (optional)</label><input data-i18n-placeholder="you@example.com" id="email" placeholder="you@example.com" type="email"/></div></div><div class="summary" id="sum2"></div><div class="modalfoot"><button class="backbtn" data-i18n="← Back to gear" onclick="next(1)">← Back to gear</button><button class="btn" data-i18n="Review booking →" onclick="next(3)">Review booking →</button></div></div>
@@ -323,10 +329,24 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
  let calendarDraft={start:'',end:''},calendarAnchor='',calendarDrag=false,calendarPointer=false;
  let rentalOrder={id:'local-'+Date.now(),entryMethod:'package',dates:{start:null,end:null},packages:[],setups:[],standaloneLines:[],customer:{name:'',phone:'',email:''}};
  function syncOrderDates(){rentalOrder.dates.start=document.getElementById('start').value||null;rentalOrder.dates.end=document.getElementById('end').value||null;}
+ function updateBookingStageBack(){
+  const button=document.getElementById('bookingStageBack');
+  if(!button)return;
+  const dateVisible=document.getElementById('bookingDateStage').style.display!=='none';
+  const browseVisible=document.getElementById('bookingBrowseStage').style.display!=='none';
+  button.style.display=(dateVisible||browseVisible)?'inline-flex':'none';
+  button.textContent=dateVisible?'← Back to rental type':'← Back to dates';
+ }
+ function goBackBookingStage(){
+  if(document.getElementById('bookingBrowseStage').style.display!=='none')backToDates();
+  else if(document.getElementById('bookingDateStage').style.display!=='none')backToMethod();
+  updateBookingStageBack();
+ }
  function beginBookingJourney(){
   document.getElementById('bookingMethodStage').style.display='block';
   document.getElementById('bookingDateStage').style.display='none';
   document.getElementById('bookingBrowseStage').style.display='none';
+  updateBookingStageBack();
  }
  function chooseRentalMethod(mode){
   setMode(mode);rentalOrder.entryMethod=mode;
@@ -337,6 +357,7 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
   document.getElementById('bookingBrowseStage').style.display='none';
   calendarDraft={start:document.getElementById('start').value,end:document.getElementById('end').value};
   renderCalendar();
+  updateBookingStageBack();
  }
  function changeRentalType(){
   document.getElementById('bookingBrowseStage').style.display='none';
@@ -349,6 +370,7 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
   document.getElementById('bookingMethodStage').style.display='none';
   calendarDraft={start:document.getElementById('start').value,end:document.getElementById('end').value};
   renderCalendar();
+  updateBookingStageBack();
  }
  function continueToBrowse(){
   if(!calendarDraft.start||!calendarDraft.end){toast('Choose one rental date or a date range.');return}
@@ -358,8 +380,9 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
   document.getElementById('bookingBrowseStage').style.display='block';
   const type=document.getElementById('browseSelectedType');if(type)type.textContent=kind==='package'?'Ready-made packages':'Choose individual gear';
   update();
+  updateBookingStageBack();
  }
- function backToMethod(){document.getElementById('bookingDateStage').style.display='none';document.getElementById('bookingMethodStage').style.display='block'}
+ function backToMethod(){document.getElementById('bookingDateStage').style.display='none';document.getElementById('bookingMethodStage').style.display='block';updateBookingStageBack()}
  function changeMonth(delta){calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+delta,1);renderCalendar()}
  function setCalendarMonth(value){calendarMonth=new Date(calendarMonth.getFullYear(),Number(value),1);renderCalendar()}
  function setCalendarYear(value){calendarMonth=new Date(Number(value),calendarMonth.getMonth(),1);renderCalendar()}
