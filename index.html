@@ -209,22 +209,6 @@
 <button class="booking-card" data-item="Boots" onclick="toggle('Boots',2500,this)"><span class="gear-visual"><img alt="Boots icon" class="gear-icon-img" src="assets/images/site/visual-12.webp"/></span><span class="gear-copy"><b data-i18n="Boots">Boots</b><small data-i18n="Snowboard or ski boots">Snowboard or ski boots</small><strong data-i18n="2,500 AMD / day">2,500 AMD / day</strong><span class="photo-pending" data-i18n="Product photo coming soon">Product photo coming soon</span></span><span class="tick">✓</span></button>
 <button class="booking-card" data-item="Helmet + goggles" onclick="toggle('Helmet + goggles',1500,this)"><span class="gear-visual"><img alt="Helmet + goggles icon" class="gear-icon-img" src="assets/images/site/visual-13.webp"/></span><span class="gear-copy"><b data-i18n="Helmet + goggles">Helmet + goggles</b><small data-i18n="Protective gear set">Protective gear set</small><strong data-i18n="1,500 AMD / day">1,500 AMD / day</strong><span class="photo-pending" data-i18n="Product photo coming soon">Product photo coming soon</span></span><span class="tick">✓</span></button>
 </div>
-<div class="booking-dates" id="bookingDates">
-<div class="calendar-panel calendar-panel-unified" id="calendarPanel">
-<div class="calendar-toolbar">
-<button class="calendar-nav" aria-label="Previous month" onclick="changeMonth(-1)" type="button">‹</button>
-<label class="calendar-select-label"><span class="sr-only">Month</span><select id="calendarMonthSelect" aria-label="Select month" onchange="setCalendarMonth(this.value)"></select></label>
-<label class="calendar-select-label"><span class="sr-only">Year</span><select id="calendarYearSelect" aria-label="Select year" onchange="setCalendarYear(this.value)"></select></label>
-<button class="calendar-nav" aria-label="Next month" onclick="changeMonth(1)" type="button">›</button>
-</div>
-<div class="calendar-weekdays"><span data-i18n="Mon">Mon</span><span data-i18n="Tue">Tue</span><span data-i18n="Wed">Wed</span><span data-i18n="Thu">Thu</span><span data-i18n="Fri">Fri</span><span data-i18n="Sat">Sat</span><span data-i18n="Sun">Sun</span></div>
-<div class="calendar-days" id="calendarDays"></div>
-<div class="calendar-hint" id="calendarHint">Select one day or drag across dates to choose a rental period.</div>
-<div class="calendar-selection-summary" id="calendarSelectionSummary">No dates selected</div>
-<div class="calendar-actions"><button type="button" class="backbtn" onclick="cancelCalendarSelection()">Cancel</button><button type="button" class="btn" id="calendarConfirm" onclick="confirmCalendarSelection()" disabled>Confirm dates</button></div>
-</div>
-<input aria-label="Rental start date" class="date-native" id="start" type="date"/>
-<input aria-label="Rental end date" class="date-native" id="end" type="date"/>
 <div class="field full"><label data-i18n="Sizes / notes (optional)" for="size">Sizes / notes (optional)</label><input data-i18n-placeholder="e.g. boot size 42, height 178 cm" id="size" placeholder="e.g. boot size 42, height 178 cm"/></div>
 </div>
 <div class="booking-total"><div><small data-i18n="Selected package · estimated total" id="estimateLabel">Selected package · estimated total</small><span data-i18n="1 day · change dates above" id="estimateNote">1 day · change dates above</span></div><strong id="estimate">15,000 AMD</strong></div>
