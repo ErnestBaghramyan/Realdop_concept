@@ -207,9 +207,8 @@
 // v12 category navigation: selecting a parent category reveals its equipment subcategories.
 let catalogSubfilter = 'All';
 const catalogSubcategoryMap = {
-  'All': ['Snowboards','Snowboard Boots','Snowboard Bindings','Skis','Ski Boots','Ski Bindings','Poles','Helmets','Goggles'],
-  'Snowboards': ['Snowboards','Snowboard Boots','Snowboard Bindings'],
-  'Skis': ['Skis','Ski Boots','Ski Bindings','Poles'],
+  'Snowboards': ['Snowboard Boots','Snowboard Bindings'],
+  'Skis': ['Ski Boots','Ski Bindings','Poles'],
   'Accessories': ['Helmets','Goggles'],
   'Clothing': ['Jackets & Anoraks','Pants & Bibs','One-Piece Snowsuits','Two-Piece Sets']
 };
@@ -224,7 +223,8 @@ function renderCatalog(){
   const subcats=catalogSubcategoryMap[catalogFilter]||[];
   const subhost=document.getElementById('catalogSubfilters');
   if(subhost){
-    subhost.innerHTML=subcats.length?`<div class="catalog-subheading">Filter by equipment</div><button class="catalog-subfilter ${catalogSubfilter==='All'?'active':''}" data-subfilter="All">All ${catalogFilter==='All'?'gear':catalogFilter}</button>`+subcats.map(c=>`<button class="catalog-subfilter ${catalogSubfilter===c?'active':''}" data-subfilter="${escapeCatalog(c)}">${escapeCatalog(catalogSubcategoryLabels[c]||c)}</button>`).join(''):'';
+    // Subcategory controls appear only after a specific parent category is selected.
+    subhost.innerHTML=subcats.length?`<div class="catalog-subheading">Filter by equipment</div><button class="catalog-subfilter ${catalogSubfilter==='All'?'active':''}" data-subfilter="All">All ${catalogFilter}</button>`+subcats.map(c=>`<button class="catalog-subfilter ${catalogSubfilter===c?'active':''}" data-subfilter="${escapeCatalog(c)}">${escapeCatalog(catalogSubcategoryLabels[c]||c)}</button>`).join(''):'';
   }
   let filtered;
   if(catalogFilter==='All') filtered=realDopProducts;
