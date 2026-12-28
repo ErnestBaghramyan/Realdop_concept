@@ -1,8 +1,8 @@
 # RealDop — Product Requirements Document (PRD)
 
 **Document status:** Working product baseline  
-**Version:** 1.1  
-**Last updated:** 2026-12-28  
+**Version:** 1.2  
+**Last updated:** 2026-12-29  
 **Repository:** [ErnestBaghramyan/Realdop_concept](https://github.com/ErnestBaghramyan/Realdop_concept)  
 **Live prototype:** https://ernestbaghramyan.github.io/Realdop_concept/
 
@@ -163,6 +163,43 @@ A setup groups related equipment and communicates which components are required,
 #### Clothing and accessories
 
 Clothing and accessories are optional add-ons and may be selected independently of a ski or snowboard setup when offered as standalone rental products. Examples include jackets, pants, midlayers, helmets, goggles, and gloves.
+
+#### Distinct boot types and setup isolation
+
+- Snowboard boots and ski boots are separate product types and must never be represented by one generic Boots selection.
+- Each snowboard setup requires its own snowboard boots; each ski setup requires its own ski boots.
+- Selecting both a snowboard and skis in one order means creating two separate setups, each with its own required boot component.
+- Multiple setups of the same or different types are supported. Each setup validates independently.
+- Optional accessories are associated with the selected setup or added as standalone products; they do not satisfy required components in another setup.
+- Standalone rental remains available for eligible products without creating a setup.
+
+#### Product attributes and validation
+
+Product-specific attributes must be structured and driven by catalogue configuration, not collected through one universal free-text field.
+
+| Product type | Attribute rule |
+|---|---|
+| Snowboard | Board length/size required when the selected product has size variants |
+| Skis | Ski length/size required when the selected product has size variants |
+| Snowboard boots | Boot size required |
+| Ski boots | Boot size required |
+| Helmet | Size required when variants exist; otherwise customer may acknowledge that fitting is needed |
+| Ski poles | Length/size required when the selected product requires a variant |
+| Clothing | Size required when variants exist |
+| Goggles | Optional unless the selected product configuration requires a variant |
+| Customer notes | Optional; cannot replace a required structured attribute |
+
+Height, weight, and other fitting measurements are not universally required. Collect them only when a documented product fitting rule requires them.
+
+The product catalogue must define compatible setup types, required/optional component role, variants, required attributes, standalone eligibility, and price/quantity constraints.
+
+#### Setup validation states
+
+- **Incomplete:** a required component is missing.
+- **Needs details:** a required size, variant, or attribute is missing.
+- **Ready:** all required components and attributes are complete.
+
+Incomplete setups may remain in the basket while browsing, but must be visibly marked and identify missing components. Any incomplete setup or missing required attribute blocks progression to final review/confirmation. Optional items and optional notes never block progression. Each setup validates independently; one incomplete setup blocks the order without changing the status of other setups. The interface must never silently add, remove, or substitute components to force completion.
 
 ### 4.4 Binding configuration
 
@@ -498,6 +535,7 @@ The date picker or its surrounding date-change interface must explain that chang
 
 | Version | Date | Change |
 |---|---|---|
+| 1.4 | 2026-12-29 | Defined snowboard/ski setup composition, distinct boot types, structured product attributes, independent setup validation states, and required-field blocking behavior. |
 | 1.3 | 2026-12-29 | Clarified one primary action per booking stage, consistent back-navigation placement, and replacement (not stacking) of the booking modal with the final confirmation view; specified centered calendar navigation arrows. |
 | 1.2 | 2026-12-28 | Replaced separate pickup/return date controls with a single calendar supporting drag range selection and one-day selection; added month/year navigation, confirmation/cancellation, and touch-accessible selection requirements. |
 | 1.1 | 2026-12-28 | Confirmed Setup 1/Setup 2 labels, multiple package quantities with component-level availability, incomplete custom setups, and date-change warnings with basket-item preservation. |\n| 1.0 | 2026-12-28 | Consolidated rental journey and product decisions: early date selection, date-specific availability, shared basket, multiple setups, variants/quantities, bindings, optional clothing/accessories, and daily-rate pricing baseline. |
