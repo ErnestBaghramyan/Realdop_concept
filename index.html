@@ -154,9 +154,10 @@
 .method-continue{margin-top:20px}
 .calendar-toolbar{display:grid;grid-template-columns:42px minmax(92px,1fr) minmax(92px,1fr) 42px;align-items:center;justify-items:center;gap:12px}
 .calendar-nav{display:flex;align-items:center;justify-content:center;padding:0;line-height:1;font-size:0}
-.calendar-nav::before{content:"";width:9px;height:9px;border-top:3px solid var(--ink);border-right:3px solid var(--ink);display:block}
-.calendar-nav:first-child::before{transform:rotate(-135deg) translate(-1px,-1px)}
-.calendar-nav:last-child::before{transform:rotate(45deg) translate(-1px,-1px)}
+.calendar-nav{position:relative;display:flex;align-items:center;justify-content:center;padding:0;line-height:1;font-size:0}
+.calendar-nav::before{content:"";position:absolute;left:50%;top:50%;width:9px;height:9px;border-top:3px solid var(--ink);border-right:3px solid var(--ink);display:block;transform:translate(-50%,-50%) rotate(45deg)}
+.calendar-nav:first-child::before{transform:translate(-50%,-50%) rotate(-135deg)}
+.calendar-nav:last-child::before{transform:translate(-50%,-50%) rotate(45deg)}
 .calendar-select-label{position:relative;display:block;width:100%;max-width:150px}
 .calendar-select-label select{appearance:none;-webkit-appearance:none;display:block;width:100%;height:42px;text-align:center;text-align-last:center;padding:0 30px 0 12px;line-height:40px;cursor:pointer}
 .calendar-select-label::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
@@ -208,7 +209,7 @@
 <div class="calendar-days" id="calendarDays"></div>
 <div class="calendar-hint" id="calendarHint">Select one day or drag across dates to choose a rental period.</div>
 <div class="calendar-selection-summary" id="calendarSelectionSummary">No dates selected</div>
-<div class="calendar-actions"><button type="button" class="backbtn" onclick="cancelCalendarSelection()">Cancel</button><button type="button" class="btn" id="calendarConfirm" onclick="confirmCalendarSelection()" disabled>Confirm dates</button></div>
+<div class="calendar-actions"><button type="button" class="backbtn" onclick="cancelCalendarSelection()">Cancel</button></div>
 </div>
 <input aria-label="Rental start date" class="date-native" id="start" type="date"/>
 <input aria-label="Rental end date" class="date-native" id="end" type="date"/>
@@ -216,7 +217,7 @@
 <div class="modalfoot"><button class="backbtn" onclick="backToMethod()" type="button">← Back</button><button class="btn" onclick="confirmCalendarSelection()" type="button">Confirm dates →</button></div>
 </div>
 <div id="bookingBrowseStage" style="display:none">
-<div class="browse-stage-toolbar"><span class="browse-selected-type" id="browseSelectedType">Ready-made packages</span><button type="button" class="backbtn" onclick="changeRentalType()">Change rental type</button></div>
+<div class="browse-stage-toolbar"><span class="browse-selected-type" id="browseSelectedType">Ready-made packages</span><button type="button" class="backbtn" onclick="backToDates()">← Back to dates</button></div>
 <div class="booking-grid" id="packs">
 <button class="booking-card selected" onclick="selectPackage('Snowboard Full Ride',15000,this)"><span class="gear-visual"><img alt="Snowboard icon" class="gear-icon-img" src="assets/images/site/visual-10.webp"></span><span class="gear-copy"><b data-i18n="Snowboard Full Ride">Snowboard Full Ride</b><small data-i18n="Snowboard · boots · helmet">Snowboard · boots · helmet</small><strong data-i18n="15,000 AMD / day">15,000 AMD / day</strong><span class="photo-pending" data-i18n="Product photo coming soon">Product photo coming soon</span></span><span class="tick">✓</span></button>
 <button class="booking-card" onclick="selectPackage('Ski Full Ride',15000,this)"><span class="gear-visual"><img alt="Ski set icon" class="gear-icon-img" src="assets/images/site/visual-11.webp"></span><span class="gear-copy"><b data-i18n="Ski Full Ride">Ski Full Ride</b><small data-i18n="Skis · poles · boots · helmet">Skis · poles · boots · helmet</small><strong data-i18n="15,000 AMD / day">15,000 AMD / day</strong><span class="photo-pending" data-i18n="Product photo coming soon">Product photo coming soon</span></span><span class="tick">✓</span></button>
@@ -230,7 +231,7 @@
 <div class="field full"><label data-i18n="Sizes / notes (optional)" for="size">Sizes / notes (optional)</label><input data-i18n-placeholder="e.g. boot size 42, height 178 cm" id="size" placeholder="e.g. boot size 42, height 178 cm"/></div>
 </div>
 <div class="booking-total"><div><small data-i18n="Selected package · estimated total" id="estimateLabel">Selected package · estimated total</small><span data-i18n="1 day · change dates above" id="estimateNote">1 day · change dates above</span></div><strong id="estimate">15,000 AMD</strong></div>
-<div class="modalfoot"><span class="muted" data-i18n="Demo booking · no payment will be taken">Demo booking · no payment will be taken</span><button class="btn" data-i18n="Continue →" onclick="next(2)">Continue →</button></div>
+<div class="modalfoot"><span class="muted" data-i18n="Demo booking · no payment will be taken">Demo booking · no payment will be taken</span></div>
 </div>
 </div>
 <div id="p2" style="display:none"><div class="eyebrow" data-i18n="02 / YOUR DETAILS">02 / YOUR DETAILS</div><h3 data-i18n="Who’s booking?" style="font-size:24px;margin:0 0 6px">Who’s booking?</h3><p class="muted" data-i18n="Just the essentials so the rental team can contact you.">Just the essentials so the rental team can contact you.</p><div class="booking-details"><div class="field"><label data-i18n="Full name" for="name">Full name</label><input data-i18n-placeholder="Your name" id="name" placeholder="Your name"/></div><div class="field"><label data-i18n="Phone" for="phone">Phone</label><input data-i18n-placeholder="+374 ..." id="phone" placeholder="+374 ..."/></div><div class="field full"><label data-i18n="Email (optional)" for="email">Email (optional)</label><input data-i18n-placeholder="you@example.com" id="email" placeholder="you@example.com" type="email"/></div></div><div class="summary" id="sum2"></div><div class="modalfoot"><button class="backbtn" data-i18n="← Back to gear" onclick="next(1)">← Back to gear</button><button class="btn" data-i18n="Review booking →" onclick="next(3)">Review booking →</button></div></div>
@@ -342,6 +343,13 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
   document.getElementById('bookingMethodStage').style.display='block';
   document.getElementById('bookingDateStage').style.display='none';
  }
+ function backToDates(){
+  document.getElementById('bookingBrowseStage').style.display='none';
+  document.getElementById('bookingDateStage').style.display='block';
+  document.getElementById('bookingMethodStage').style.display='none';
+  calendarDraft={start:document.getElementById('start').value,end:document.getElementById('end').value};
+  renderCalendar();
+ }
  function continueToBrowse(){
   if(!calendarDraft.start||!calendarDraft.end){toast('Choose one rental date or a date range.');return}
   if(calendarDraft.end<calendarDraft.start){toast('The end date must be on or after the start date.');return}
@@ -398,7 +406,7 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
   if(n===2)document.getElementById('sum2').innerHTML=`<b>${chosen()}</b><br>${document.getElementById('start').value} → ${document.getElementById('end').value}<br>${totalLabel} <b>${fmt(price()*days())}</b>`;
   update();
  }
- function pay(){document.getElementById('flow').style.display='none';document.getElementById('success').style.display='block';document.getElementById('successMsg').textContent=(currentLang==='ru'?'Спасибо, ':currentLang==='hy'?'Շնորհակալություն, ':'Thanks, ')+document.getElementById('name').value+(currentLang==='ru'?'. Это только демонстрационное подтверждение. Реальное бронирование или оплата не создавались.':currentLang==='hy'?'։ Սա միայն ցուցադրական հաստատում է։ Իրական ամրագրում կամ վճարում չի կատարվել.':'. This is a demo confirmation only. No real reservation or payment was created.')}
+ function pay(){document.getElementById('p1').style.display='none';document.getElementById('p2').style.display='none';document.getElementById('p3').style.display='none';document.getElementById('flow').style.display='none';document.getElementById('success').style.display='block';document.getElementById('successMsg').textContent=(currentLang==='ru'?'Спасибо, ':currentLang==='hy'?'Շնորհակալություն, ':'Thanks, ')+document.getElementById('name').value+(currentLang==='ru'?'. Это только демонстрационное подтверждение. Реальное бронирование или оплата не создавались.':currentLang==='hy'?'։ Սա միայն ցուցադրական հաստատում է։ Իրական ամրագրում կամ վճարում չի կատարվել.':'. This is a demo confirmation only. No real reservation or payment was created.')}
 let timer;function toast(t){let n=document.getElementById('notice');n.textContent=t;n.style.background='#f06422';clearTimeout(timer);timer=setTimeout(()=>{n.textContent='CONCEPT PREVIEW · DEMO INVENTORY · PAYMENT SIMULATED';n.style.background='#171918'},2500)}
 
 
