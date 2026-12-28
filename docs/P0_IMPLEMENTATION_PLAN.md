@@ -1,0 +1,285 @@
+# RealDop — P0 Technical Implementation Plan
+
+**Document status:** Approved implementation baseline  
+**Version:** 1.0  
+**Last updated:** 2026-12-28  
+**Repository:** [ErnestBaghramyan/Realdop_concept](https://github.com/ErnestBaghramyan/Realdop_concept)  
+**Related documents:** [PRD](./REALDOP_PRD.md) · [Implementation Gap Analysis](./IMPLEMENTATION_GAP_ANALYSIS_V1.md)
+
+> This document translates the approved P0 architecture into an implementation sequence. It is subordinate to the canonical PRD for product rules. Update the PRD and this plan when implementation reveals or requires a product decision. Do not treat this document as an API or production inventory contract.
+
+---
+
+## 1. P0 objective
+
+Replace the current fragmented booking state with a single rental-order model and restructure the booking journey so customers choose a rental path, select dates, and then browse and add items to a persistent shared basket.
+
+**Target journey:**
+
+1. Choose rental method: Ready-made package or Build Your Own.
+2. Select rental date or date range.
+3. Browse packages and/or products.
+4. Add packages, custom setups, and standalone products to one shared order.
+5. Review the order and enter customer details.
+6. Submit the existing demo confirmation flow.
+
+The entry method controls the initial browsing path only. It must not prevent a customer from subsequently adding another type of selection to the same order.
+
+## 2. Approved architecture baseline
+
+### 2.1 Single rental-order state
+
+The current `kind / pkg / items` variables are not sufficient as the source of truth. Replace them with one structured order object. The following is a conceptual shape, not a finalized backend schema:
+
+```js
+rentalOrder = {
+  id: "local-order-id",
+  entryMethod: "package", // "package" | "build"
+  dates: {
+    start: null,
+    end: null
+  },
+  packages: [],
+  setups: [],
+  standaloneLines: [],
+  customer: {
+    name: "",
+    phone: "",
+    email: ""
+  }
+};
+```
+
+Implementation requirements:
+
+- Use stable client-side IDs for order selections, setups, and product lines.
+- Keep package selections grouped so package identity and package pricing are not silently converted into individual line pricing.
+- A setup has a sequential display label: `Setup 1`, `Setup 2`, etc. Do not require renter/person names in P0.
+- Product lines retain exact catalogue product identity, selected variant where applicable, quantity, and relevant price data.
+- Support multiple package selections, multiple custom setups, and standalone rental products in the same order.
+- Track the active setup explicitly when a customer adds a component to a setup.
+- Keep availability state on the relevant order selection/component; do not treat a catalogue product's general state as a date-specific reservation.
+- Preserve the order when changing categories, switching browsing paths, opening/closing booking UI, or editing dates.
+- Do not introduce backend/API assumptions in this static prototype.
+
+### 2.2 Core order operations
+
+Implement state operations as discrete functions rather than mutating unrelated UI variables:
+
+- Create order.
+- Set rental entry method.
+- Set or change rental dates.
+- Add package and change package quantity.
+- Create setup with the next sequential label.
+- Add product to a selected setup.
+- Add standalone product.
+- Change product variant or quantity.
+- Edit or remove a package, setup line, or standalone line.
+- Revalidate all affected selections after a date change.
+- Derive order completeness and displayed totals from the order state.
+
+The UI must not be the source of truth. Rendering, review summaries, and totals should derive from the shared order model.
+
+## 3. P0.1 — Booking journey and date selection
+
+### 3.1 Journey stages
+
+Implement explicit booking stages:
+
+- `method`: choose Ready-made package or Build Your Own.
+- `dates`: select rental date or range.
+- `browse`: browse the selected path and add items.
+- `review`: inspect the complete order and enter/confirm customer details.
+
+Customers must not browse or add rental selections until a valid date selection exists. The basket remains accessible during browsing and review.
+
+### 3.2 Unified calendar requirement
+
+Replace the separate pickup-date and return-date controls with one compact calendar component. The uploaded reference is a behavioral/layout inspiration only; do not copy its exact visual design. Use RealDop's established design system.
+
+Required behavior:
+
+- Open on the current month and year, based on the customer's current local date.
+- Provide month and year selection, plus previous/next month navigation.
+- Display a conventional month grid with dates outside the active month visually de-emphasized.
+- Allow the customer to select a continuous date range by click-and-drag across calendar dates.
+- Also allow a single-date selection for a one-day rental. In the order model, a single selected date is represented as the same start and end date.
+- Clearly highlight the selected date/range and distinguish the start and end dates.
+- Provide explicit Confirm and Cancel actions. Cancel must discard unconfirmed calendar edits and retain the previously applied order dates.
+- Confirm applies the selection to the rental order and advances the journey when appropriate.
+- Support pointer, mouse, and touch interaction; do not make drag selection the only way to select dates. A click-based start/end fallback must be available for touch and accessibility.
+- Prevent invalid dates in the past. Do not invent a new rental-day counting policy; preserve the existing inclusive day-count behavior provisionally until the product policy is explicitly decided.
+- A later date change must warn that availability may change, preserve every basket selection, apply the new dates only on confirmation, and then revalidate selections.
+- The calendar must not claim real stock availability. In the current static prototype, show only local/demo availability states if implemented and label them honestly.
+
+**Important design constraint:** The reference image establishes a compact single-calendar interaction, not the final RealDop styling. The calendar should use the site's existing colors, typography, spacing, and control patterns.
+
+### 3.3 Date selection acceptance criteria
+
+- The calendar opens on the current month/year.
+- Month/year can be changed directly and via previous/next navigation.
+- A continuous range can be selected by dragging.
+- A single date can be confirmed as a one-day rental.
+- Touch users can select a range without drag support.
+- Cancel leaves the applied dates unchanged.
+- Confirm applies dates and displays the chosen rental period consistently.
+- Changing dates preserves packages, setups, standalone lines, quantities, and customer details.
+- Date changes trigger revalidation state updates without silently deleting or replacing selections.
+
+## 4. P0.2 — Shared basket and selection management
+
+The basket is shared across package and custom-building paths. It must support these selection types simultaneously:
+
+1. Ready-made package selections.
+2. Custom equipment setups.
+3. Standalone rental products, including clothing and accessories.
+
+### 4.1 Package selections
+
+- A package is one grouped selection with a package ID and quantity.
+- Multiple copies of the same package are allowed.
+- Availability must be assessed against requested quantity and all required package components.
+- Show partial availability explicitly (for example, 2 of 3 available) and identify a limiting component where possible.
+- Optional package add-ons do not block base-package availability.
+- Do not silently convert a package into separately priced individual products.
+
+### 4.2 Custom setups
+
+- Customers can create multiple setups in one order.
+- Display sequential labels: Setup 1, Setup 2, etc.
+- A setup remains in the basket while incomplete, with missing required components clearly identified.
+- Incomplete setups may remain while browsing but block final demo booking confirmation until resolved.
+- Product additions must target the active/selected setup, not an implicit generic list.
+- P0 should preserve product-specific configuration rules already defined in the PRD; do not invent compatibility rules.
+
+### 4.3 Standalone products
+
+- Products such as helmets, goggles, clothing, and accessories can be added as standalone rental lines where the catalogue supports them.
+- Catalogue selection must preserve the exact product identity. No generic fallback mapping.
+- Clothing/accessory selection must create a real basket line rather than only showing a toast.
+- Product line quantity and variant must be retained.
+
+### 4.4 Basket acceptance criteria
+
+- A customer can add more than one package and more than one copy of a package.
+- A customer can create multiple custom setups.
+- A customer can add standalone products alongside packages and setups.
+- A customer can edit quantity/variant and remove individual selections.
+- Incomplete setups remain visible and identify missing required components.
+- Basket contents survive category navigation and booking UI open/close.
+- Date changes preserve basket contents and expose revalidation results.
+- Review summary and totals reflect all selection types without double-counting package components.
+
+## 5. P0.3 — Catalogue-to-basket integration
+
+Replace the current generic `chooseCatalogProduct(category, name)` handoff with an exact-product selection flow.
+
+Requirements:
+
+- Pass a stable catalogue product identifier and exact product name into the selection flow.
+- Preserve the selected product through the add-to-basket action.
+- Ask or infer from the customer's explicit action whether the product belongs in a custom setup or is a standalone item; do not silently classify ambiguous products.
+- Capture variant/size and quantity when relevant.
+- Use the product configuration data to determine whether a product is a setup component or standalone-eligible.
+- Clothing and accessory products must be addable as standalone lines when configured as such.
+- Do not fabricate product variants, stock counts, compatibility, or rental prices when the catalogue data does not provide them.
+
+## 6. State derivation and validation
+
+The interface should derive the following from `rentalOrder`:
+
+- Whether dates are valid and confirmed.
+- Whether the order has any selections.
+- Whether each package/setup/standalone line is complete.
+- Which required setup components are missing.
+- Which selections need availability revalidation after a date change.
+- Whether the order can proceed to review/confirmation.
+- The displayed order summary and estimated total.
+
+For the static prototype, validation can be client-side and based only on available demo data. Keep the code structured so a future backend can replace the demo validation, but do not simulate a real inventory hold or confirmed reservation.
+
+## 7. Implementation sequence
+
+Implement in small, reviewable commits, in this order:
+
+| Step | Scope | Deliverable |
+|---|---|---|
+| 1 | State foundation | Shared rental-order model and state operations |
+| 2 | Journey structure | Method → dates → browse → review stages |
+| 3 | Calendar | Unified single-calendar date/range selection |
+| 4 | Basket foundation | Shared basket rendering and selection operations |
+| 5 | Packages | Grouped package selections and quantity |
+| 6 | Setups | Multiple sequentially labelled custom setups and completeness |
+| 7 | Standalone products | Standalone lines for supported products |
+| 8 | Catalogue integration | Exact product identity, variant, and quantity handoff |
+| 9 | Review and validation | Derived summary, completeness checks, and demo confirmation gating |
+| 10 | Regression | Run the acceptance and regression checklist |
+
+Do not combine the entire booking rewrite into one unreviewable change. Keep each step testable and commit coherent increments.
+
+## 8. Acceptance and regression checklist
+
+### Booking journey
+- Cannot browse before selecting a rental method and confirming valid dates.
+- Method choice correctly determines the initial browsing path.
+- Customer can add other selection types later without losing the order.
+
+### Calendar
+- Current month/year default.
+- Month/year selectors and navigation work.
+- Drag range, single date, and touch-compatible range selection work.
+- Confirm and Cancel behave correctly.
+- Date changes preserve all basket contents and trigger revalidation.
+
+### Basket and catalogue
+- Multiple packages, multiple setups, and standalone products coexist.
+- Package quantity and product quantity are retained.
+- Exact catalogue product identity reaches the basket.
+- Clothing/accessories can be added as configured standalone products.
+- Incomplete setups are visible and block final confirmation.
+- Removing/editing one line does not corrupt other selections.
+
+### Regression
+- Language switching and translations.
+- Catalogue category/subcategory filters.
+- Product browsing and images.
+- Existing navigation and buttons.
+- Booking UI open/close and reopening.
+- Desktop and mobile layouts.
+- No JavaScript syntax errors.
+- Manual browser testing of the full customer journey after each meaningful implementation milestone.
+
+Source inspection or JavaScript syntax checks alone do not count as browser regression testing. Do not claim runtime or deployment success without performing and verifying those tests.
+
+## 9. Explicit P0 exclusions
+
+P0 does not implement:
+
+- Real inventory management or live stock synchronization.
+- Server-side availability checks or reservation holds.
+- Payment processing.
+- Production booking persistence or customer accounts.
+- Advanced equipment compatibility engine beyond already specified deterministic product configuration.
+- Final rental-day counting, deposits, fees, or pricing policy where still unresolved.
+- Automated alternative-product recommendations.
+- Route, delivery, or operational management.
+
+The current prototype must continue to state honestly that demo confirmation is not a real reservation or payment.
+
+## 10. Dependencies and implementation guardrails
+
+- The canonical PRD remains the source of truth for product behavior.
+- The implementation gap analysis is a source-inspection baseline, not a runtime test report.
+- The date-picker reference supplied on 2026-12-28 must be used as a behavioral reference before calendar implementation; its exact styling is not binding.
+- Before implementation, fetch the latest `index.html` and current GitHub blob SHA. Do not overwrite newer changes using stale content.
+- Preserve the existing catalogue, language switching, navigation, and visual identity while replacing booking behavior.
+- Do not introduce a backend stack or production API contract as part of this static prototype work.
+- Update the PRD when a new product rule is decided; update this plan when sequencing or technical scope changes.
+
+---
+
+## Change log
+
+| Version | Date | Changes |
+|---|---|---|
+| 1.0 | 2026-12-28 | Initial approved P0 architecture, shared rental-order model, booking journey, unified calendar behavior, basket requirements, catalogue integration, implementation sequence, acceptance tests, and exclusions. |
