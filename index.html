@@ -179,7 +179,7 @@
 <div id="bookingDateStage" style="display:none">
 <div class="booking-section-title">Choose your rental dates</div>
 <div class="calendar-instruction">Select one day or drag across dates to choose a rental period.</div>
-<div class="booking-dates" id="bookingDates"><div class="booking-dates" id="bookingDates">
+<div class="booking-dates" id="bookingDates">
 <div class="calendar-panel calendar-panel-unified" id="calendarPanel">
 <div class="calendar-toolbar">
 <button class="calendar-nav" aria-label="Previous month" onclick="changeMonth(-1)" type="button">‹</button>
@@ -194,7 +194,8 @@
 <div class="calendar-actions"><button type="button" class="backbtn" onclick="cancelCalendarSelection()">Cancel</button><button type="button" class="btn" id="calendarConfirm" onclick="confirmCalendarSelection()" disabled>Confirm dates</button></div>
 </div>
 <input aria-label="Rental start date" class="date-native" id="start" type="date"/>
-<input aria-label="Rental end date" class="date-native" id="end" type="date"/></div>
+<input aria-label="Rental end date" class="date-native" id="end" type="date"/>
+</div>
 <div class="modalfoot"><button class="backbtn" onclick="backToMethod()" type="button">← Back</button><button class="btn" onclick="confirmCalendarSelection()" type="button">Confirm dates →</button></div>
 </div>
 <div id="bookingBrowseStage" style="display:none">
