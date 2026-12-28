@@ -1,7 +1,7 @@
 # RealDop — Product Requirements Document (PRD)
 
 **Document status:** Working product baseline  
-**Version:** 1.0  
+**Version:** 1.1  
 **Last updated:** 2026-12-28  
 **Repository:** [ErnestBaghramyan/Realdop_concept](https://github.com/ErnestBaghramyan/Realdop_concept)  
 **Live prototype:** https://ernestbaghramyan.github.io/Realdop_concept/
@@ -456,11 +456,38 @@ These are open questions, not approved assumptions.
 
 ---
 
-## 14. Change log
+
+## 14. Additional confirmed basket and availability decisions
+
+### 14.1 Setup labels
+Custom equipment groups are labelled sequentially as **Setup 1**, **Setup 2**, and so on. Renter/person names are not required for the initial experience.
+
+### 14.2 Multiple copies of ready-made packages
+Customers may add multiple copies of the same ready-made package to one order. The requested package quantity must be checked against the inventory required by every component in that package.
+
+Package availability must communicate quantity, not just a binary state. For example, if a customer requests three copies and only two complete sets can be fulfilled for the selected dates, the interface must explicitly show that only two copies are available and that one is unavailable. It must not imply that all three are available. Where possible, identify the limiting required component and offer a compatible alternative or a lower available quantity.
+
+### 14.3 Incomplete custom setups
+A customer may keep an incomplete custom setup in the basket while continuing to browse and add equipment. The basket must clearly show which required components are missing and mark the setup as incomplete. An incomplete setup must not be represented as ready for final booking review/confirmation until its required configuration is completed or the customer changes/removes it.
+
+### 14.4 Date changes and unavailable basket items
+When a customer changes pickup or return dates, retain all existing basket items and setups. Revalidate every affected product, variant, quantity, and package against the new date range. If availability changes, keep the affected item in the basket and visibly flag it with a warning and a clear next action (such as change quantity, choose an alternative, or remove the item). Do not silently delete or replace it.
+
+The date picker or its surrounding date-change interface must explain that changing rental dates can affect product/package availability. This warning should be visible before the customer applies the new dates, not only after an item becomes unavailable. After the date change, show any specific affected basket items and their updated availability states.
+
+### 14.5 Package quantity acceptance criteria
+- Customer can increase the quantity of a ready-made package beyond one.
+- Availability is calculated for the full requested quantity and all required package components.
+- Partial availability is explicit (for example, 2 of 3 packages available), with no false all-available state.
+- The customer can adjust the requested quantity or review alternatives when stock is insufficient.
+- Multiple package copies remain traceable as a grouped package selection in the shared basket.
+
+
+## 15. Change log
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-12-28 | Consolidated rental journey and product decisions: early date selection, date-specific availability, shared basket, multiple setups, variants/quantities, bindings, optional clothing/accessories, and daily-rate pricing baseline. |
+| 1.1 | 2026-12-28 | Confirmed Setup 1/Setup 2 labels, multiple package quantities with component-level availability, incomplete custom setups, and date-change warnings with basket-item preservation. |\n| 1.0 | 2026-12-28 | Consolidated rental journey and product decisions: early date selection, date-specific availability, shared basket, multiple setups, variants/quantities, bindings, optional clothing/accessories, and daily-rate pricing baseline. |
 
 ### Document maintenance rule
 
