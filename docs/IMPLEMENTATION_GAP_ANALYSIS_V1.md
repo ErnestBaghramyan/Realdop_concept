@@ -370,7 +370,7 @@ These are the minimum scenarios to test after the relevant features are implemen
 
 ---
 
-## 9. Immediate next step
+## 9. Original immediate next step (resolved)
 
 Before implementing the P0 work packages, agree the implementation-level decisions that PRD v1.0 intentionally leaves open. In particular:
 - Whether the first prototype basket needs renter/person labels for each setup, or whether setup groups alone are sufficient.
@@ -378,12 +378,27 @@ Before implementing the P0 work packages, agree the implementation-level decisio
 - Whether a custom setup can remain incomplete in the basket while the customer continues browsing.
 - Whether changing dates should preserve unavailable lines as flagged items, or require the customer to remove/replace them before continuing.
 
-These are implementation details that affect the basket UX and state model. They should be settled before coding.
+These questions were resolved on 2026-12-28. See Section 11 for the confirmed decisions.
 
 ---
+
+
+## 11. Resolved implementation decisions
+
+The four open questions in the original gap analysis are now resolved and are confirmed requirements for the next implementation.
+
+1. **Setup labels:** Use sequential labels **Setup 1**, **Setup 2**, etc. No renter/person name field is required for the initial implementation.
+2. **Multiple copies of a package:** Allow multiple copies of the same ready-made package in one order. Availability must be calculated against the requested quantity and every required component. Show partial availability explicitly (for example, 2 of 3 packages available) and identify the limiting component where possible. Never show the full requested quantity as available when it is not.
+3. **Incomplete custom setups:** Allow incomplete setups to remain in the basket while the customer continues browsing. Clearly show missing required components and incomplete status. Block progression to final booking confirmation while required setup components remain unresolved.
+4. **Date-change behavior:** Preserve all basket items when dates change. Revalidate them against the new dates and retain any now-unavailable items with a visible warning and actions to adjust quantity, replace, or remove. Add a clear advance notice in the date picker/date-change interface that availability may change when dates are changed.
+
+### Required date-picker design reference
+
+Before implementing or redesigning the booking date-picker experience, ask the user to share the date-picker reference they found. Treat it as a required design input; do not finalize the date-picker design before reviewing it.
+
 
 ## 10. Change log
 
 | Version | Date | Change |
 |---|---|---|
-| 1.0 | 2026-12-28 | Initial source inspection of booking flow against PRD v1.0. Recorded current behavior, requirement status, architectural gaps, implementation order, and acceptance scenarios. |
+| 1.1 | 2026-12-28 | Resolved the four implementation decisions and recorded package quantity availability, incomplete setup handling, date-change warnings, and the date-picker design-reference reminder. |\n| 1.0 | 2026-12-28 | Initial source inspection of booking flow against PRD v1.0. Recorded current behavior, requirement status, architectural gaps, implementation order, and acceptance scenarios. |
