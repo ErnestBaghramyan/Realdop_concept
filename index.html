@@ -398,7 +398,7 @@ function renderCatalog(){
   document.getElementById('catalogMore').style.display=filtered.length>catalogLimit?'block':'none';
 }
 window.renderCatalog=renderCatalog;
-window.filterCatalog=function(c){catalogFilter=c;catalogSubfilter='All';catalogLimit=12;renderCatalog();};
+window.filterCatalog=function(c){catalogFilter=c;catalogSubfilter=(c==='Snowboards'||c==='Skis')?c:'All';catalogLimit=12;renderCatalog();};
 window.filterCategoryGroup=function(group){window.filterCatalog(group);const section=document.getElementById('products');if(section)section.scrollIntoView({behavior:'smooth',block:'start'});};
 const catalogFilterHost=document.getElementById('catalogFilters');
 catalogFilterHost.addEventListener('click',function(event){const b=event.target.closest('[data-filter]');if(b)window.filterCatalog(b.getAttribute('data-filter'));});
