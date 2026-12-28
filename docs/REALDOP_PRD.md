@@ -485,10 +485,20 @@ The date picker or its surrounding date-change interface must explain that chang
 - Multiple package copies remain traceable as a grouped package selection in the shared basket.
 
 
-## 15. Change log
+## 15. Booking navigation and confirmation UX
+
+- Each visible booking stage must have exactly one primary forward action: rental method selection uses **Continue**, date selection uses **Confirm dates**, and package/individual gear selection uses **Continue**.
+- The primary action for one stage must not remain visible in another stage. In particular, the gear-selection Continue action must not appear on the rental-method or date-selection screens.
+- The back action must occupy one consistent position: the right side of the row containing the three booking progress indicators. It returns to the immediately preceding stage (gear selection → dates → rental method).
+- The date picker has one primary confirmation action in the shared bottom action area; no duplicate date-confirmation button should appear inside the calendar panel.
+- Confirming the demo booking replaces the booking modal entirely with one centered confirmation view. The previous booking modal, its close control, and the review screen must not remain visible behind or alongside the confirmation.
+- Calendar month-navigation arrows must be visually centered within their circular controls.
+
+## 16. Change log
 
 | Version | Date | Change |
 |---|---|---|
+| 1.3 | 2026-12-29 | Clarified one primary action per booking stage, consistent back-navigation placement, and replacement (not stacking) of the booking modal with the final confirmation view; specified centered calendar navigation arrows. |
 | 1.2 | 2026-12-28 | Replaced separate pickup/return date controls with a single calendar supporting drag range selection and one-day selection; added month/year navigation, confirmation/cancellation, and touch-accessible selection requirements. |
 | 1.1 | 2026-12-28 | Confirmed Setup 1/Setup 2 labels, multiple package quantities with component-level availability, incomplete custom setups, and date-change warnings with basket-item preservation. |\n| 1.0 | 2026-12-28 | Consolidated rental journey and product decisions: early date selection, date-specific availability, shared basket, multiple setups, variants/quantities, bindings, optional clothing/accessories, and daily-rate pricing baseline. |
 
