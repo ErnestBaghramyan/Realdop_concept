@@ -435,7 +435,7 @@ function renderCatalog(){
     subhost.innerHTML=subcats.length?`<div class="catalog-subheading">${escapeCatalog(tr('Filter by equipment'))}</div><button class="catalog-subfilter ${catalogSubfilter==='All'?'active':''}" data-subfilter="All">${escapeCatalog(tr('All '+catalogFilter))}</button>`+subcats.map(c=>`<button class="catalog-subfilter ${catalogSubfilter===c?'active':''}" data-subfilter="${escapeCatalog(c)}">${escapeCatalog(tr(catalogSubcategoryLabels[c]||c))}</button>`).join(''):'';
   }
   let filtered;
-  if(catalogFilter==='All') filtered=realDopProducts;
+  if(catalogFilter==='All') filtered=[...realDopProducts.filter(p=>p.cat==='Snowboards'),...realDopProducts.filter(p=>p.cat!=='Snowboards')];
   else if(catalogFilter==='Clothing' && catalogSubfilter==='All') filtered=realDopProducts.filter(p=>['Jackets & Anoraks','Pants & Bibs','One-Piece Snowsuits','Two-Piece Sets'].includes(p.cat));
   else if(catalogSubfilter!=='All') filtered=realDopProducts.filter(p=>p.cat===catalogSubfilter);
   else filtered=productsForFilter(catalogFilter);
