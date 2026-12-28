@@ -131,6 +131,20 @@
 .booking-card .gear-visual{background:#f2f2ef;color:inherit;}
 .booking-card .gear-visual .gear-icon-img{display:block;width:64px;height:64px;object-fit:contain;}
 @media(max-width:600px){.booking-card .gear-visual .gear-icon-img{width:56px;height:56px;}}
+</style><style>
+.calendar-panel-unified{display:block!important;padding:18px;border:1px solid var(--line);border-radius:18px;background:#fff;margin:14px 0}
+.calendar-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:16px}
+.calendar-nav{width:34px;height:34px;border:0;border-radius:50%;background:var(--paper);font-size:24px;color:var(--ink)}
+.calendar-select-label select{border:1px solid var(--line);border-radius:20px;background:#fff;padding:8px 12px;font:inherit;color:var(--ink);font-weight:700}
+.calendar-selection-summary{font-size:13px;font-weight:700;margin:12px 0;color:var(--ink)}
+.calendar-actions{display:flex;justify-content:flex-end;align-items:center;gap:10px;margin-top:12px}
+.calendar-confirm:disabled{opacity:.45}
+.calendar-instruction{font-size:13px;color:var(--muted);margin:8px 0 14px}
+.calendar-day{touch-action:pan-y;user-select:none}
+.calendar-day.range{background:var(--orange);color:#fff;border-radius:8px}
+.calendar-day.start,.calendar-day.end{background:var(--ink);color:#fff;border-radius:8px}
+.calendar-day:disabled{opacity:.25;cursor:not-allowed}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
 </style></head><body>
 <div class="top"><div class="wrap"><span data-i18n="REAL DOPAMINE · RIDERS · COMMUNITY">REAL DOPAMINE · RIDERS · COMMUNITY</span><span data-i18n="YEREVAN / ARMENIA">YEREVAN / ARMENIA</span></div></div>
 <header class="nav"><div class="wrap navin"><a aria-label="RealDop home" class="logo" href="#"><img alt="RealDop silver logo" src="assets/images/site/visual-06.webp"/><small data-i18n="SNOWBOARD &amp; SKI RENTAL">SNOWBOARD &amp; SKI RENTAL</small></a><nav class="links"><a data-i18n="Rental" href="#rental">Rental</a><a data-i18n="Baraholka" href="#baraholka">Baraholka</a><a data-i18n="Community" href="#community">Community</a><a data-i18n="Contact" href="#contact">Contact</a></nav><div class="right"><button class="lang active" onclick="setLang('en',this)">EN</button><button class="lang" onclick="setLang('ru',this)">RU</button><button class="lang" onclick="setLang('hy',this)">ՀՅ</button><button class="btn" data-i18n="Book now ↗" onclick="openBooking()">Book now ↗</button></div></div></header>
@@ -158,8 +172,32 @@
 <div class="booking-head"><div><div class="kicker" data-i18n="REALDOP / RENTAL BOOKING">REALDOP / RENTAL BOOKING</div><h2>CHOOSE YOUR<br/>GEAR.</h2><p class="muted" data-i18n="Pick a ready-made set or select only the pieces you need. You’ll see your choices and total before confirming.">Pick a ready-made set or select only the pieces you need. You’ll see your choices and total before confirming.</p></div></div>
 <div class="booking-progress"><span class="active" data-i18n="1 · Gear &amp; dates" id="st1">1 · Gear &amp; dates</span><span data-i18n="2 · Your details" id="st2">2 · Your details</span><span data-i18n="3 · Review" id="st3">3 · Review</span></div>
 <div id="p1">
+<div id="bookingMethodStage">
 <div class="booking-section-title" data-i18n="How do you want to rent?">How do you want to rent?</div>
-<div class="mode-switch"><button class="active" data-i18n="Ready-made packages" id="modePackage" onclick="setMode('package')">Ready-made packages</button><button data-i18n="Choose individual gear" id="modeIndividual" onclick="setMode('individual')">Choose individual gear</button></div>
+<div class="mode-switch"><button class="active" data-i18n="Ready-made packages" id="modePackage" onclick="chooseRentalMethod('package')">Ready-made packages</button><button data-i18n="Choose individual gear" id="modeIndividual" onclick="chooseRentalMethod('individual')">Choose individual gear</button></div>
+</div>
+<div id="bookingDateStage" style="display:none">
+<div class="booking-section-title">Choose your rental dates</div>
+<div class="calendar-instruction">Select one day or drag across dates to choose a rental period.</div>
+<div class="booking-dates" id="bookingDates"><div class="booking-dates" id="bookingDates">
+<div class="calendar-panel calendar-panel-unified" id="calendarPanel">
+<div class="calendar-toolbar">
+<button class="calendar-nav" aria-label="Previous month" onclick="changeMonth(-1)" type="button">‹</button>
+<label class="calendar-select-label"><span class="sr-only">Month</span><select id="calendarMonthSelect" aria-label="Select month" onchange="setCalendarMonth(this.value)"></select></label>
+<label class="calendar-select-label"><span class="sr-only">Year</span><select id="calendarYearSelect" aria-label="Select year" onchange="setCalendarYear(this.value)"></select></label>
+<button class="calendar-nav" aria-label="Next month" onclick="changeMonth(1)" type="button">›</button>
+</div>
+<div class="calendar-weekdays"><span data-i18n="Mon">Mon</span><span data-i18n="Tue">Tue</span><span data-i18n="Wed">Wed</span><span data-i18n="Thu">Thu</span><span data-i18n="Fri">Fri</span><span data-i18n="Sat">Sat</span><span data-i18n="Sun">Sun</span></div>
+<div class="calendar-days" id="calendarDays"></div>
+<div class="calendar-hint" id="calendarHint">Select one day or drag across dates to choose a rental period.</div>
+<div class="calendar-selection-summary" id="calendarSelectionSummary">No dates selected</div>
+<div class="calendar-actions"><button type="button" class="backbtn" onclick="cancelCalendarSelection()">Cancel</button><button type="button" class="btn" id="calendarConfirm" onclick="confirmCalendarSelection()" disabled>Confirm dates</button></div>
+</div>
+<input aria-label="Rental start date" class="date-native" id="start" type="date"/>
+<input aria-label="Rental end date" class="date-native" id="end" type="date"/></div>
+<div class="modalfoot"><button class="backbtn" onclick="backToMethod()" type="button">← Back</button><button class="btn" onclick="confirmCalendarSelection()" type="button">Confirm dates →</button></div>
+</div>
+<div id="bookingBrowseStage" style="display:none">
 <div class="booking-grid" id="packs">
 <button class="booking-card selected" onclick="selectPackage('Snowboard Full Ride',15000,this)"><span class="gear-visual"><img alt="Snowboard icon" class="gear-icon-img" src="assets/images/site/visual-10.webp"></span><span class="gear-copy"><b data-i18n="Snowboard Full Ride">Snowboard Full Ride</b><small data-i18n="Snowboard · boots · helmet">Snowboard · boots · helmet</small><strong data-i18n="15,000 AMD / day">15,000 AMD / day</strong><span class="photo-pending" data-i18n="Product photo coming soon">Product photo coming soon</span></span><span class="tick">✓</span></button>
 <button class="booking-card" onclick="selectPackage('Ski Full Ride',15000,this)"><span class="gear-visual"><img alt="Ski set icon" class="gear-icon-img" src="assets/images/site/visual-11.webp"></span><span class="gear-copy"><b data-i18n="Ski Full Ride">Ski Full Ride</b><small data-i18n="Skis · poles · boots · helmet">Skis · poles · boots · helmet</small><strong data-i18n="15,000 AMD / day">15,000 AMD / day</strong><span class="photo-pending" data-i18n="Product photo coming soon">Product photo coming soon</span></span><span class="tick">✓</span></button>
@@ -170,23 +208,27 @@
 <button class="booking-card" data-item="Boots" onclick="toggle('Boots',2500,this)"><span class="gear-visual"><img alt="Boots icon" class="gear-icon-img" src="assets/images/site/visual-12.webp"/></span><span class="gear-copy"><b data-i18n="Boots">Boots</b><small data-i18n="Snowboard or ski boots">Snowboard or ski boots</small><strong data-i18n="2,500 AMD / day">2,500 AMD / day</strong><span class="photo-pending" data-i18n="Product photo coming soon">Product photo coming soon</span></span><span class="tick">✓</span></button>
 <button class="booking-card" data-item="Helmet + goggles" onclick="toggle('Helmet + goggles',1500,this)"><span class="gear-visual"><img alt="Helmet + goggles icon" class="gear-icon-img" src="assets/images/site/visual-13.webp"/></span><span class="gear-copy"><b data-i18n="Helmet + goggles">Helmet + goggles</b><small data-i18n="Protective gear set">Protective gear set</small><strong data-i18n="1,500 AMD / day">1,500 AMD / day</strong><span class="photo-pending" data-i18n="Product photo coming soon">Product photo coming soon</span></span><span class="tick">✓</span></button>
 </div>
-<div class="booking-dates">
-<div class="date-selectors">
-<button class="date-tile" id="pickupTile" onclick="openCalendar('start')" type="button"><span data-i18n="PICKUP">PICKUP</span><strong data-i18n="Choose date" id="pickupText">Choose date</strong><small><span class="mini-cal">▦</span> Select pickup</small></button>
-<button class="date-tile" id="returnTile" onclick="openCalendar('end')" type="button"><span data-i18n="RETURN">RETURN</span><strong data-i18n="Choose date" id="returnText">Choose date</strong><small><span class="mini-cal">▦</span> Select return</small></button>
+<div class="booking-dates" id="bookingDates">
+<div class="calendar-panel calendar-panel-unified" id="calendarPanel">
+<div class="calendar-toolbar">
+<button class="calendar-nav" aria-label="Previous month" onclick="changeMonth(-1)" type="button">‹</button>
+<label class="calendar-select-label"><span class="sr-only">Month</span><select id="calendarMonthSelect" aria-label="Select month" onchange="setCalendarMonth(this.value)"></select></label>
+<label class="calendar-select-label"><span class="sr-only">Year</span><select id="calendarYearSelect" aria-label="Select year" onchange="setCalendarYear(this.value)"></select></label>
+<button class="calendar-nav" aria-label="Next month" onclick="changeMonth(1)" type="button">›</button>
 </div>
-<div class="calendar-panel" id="calendarPanel" style="display:none">
-<div class="calendar-top"><button aria-label="Previous month" onclick="changeMonth(-1)" type="button">‹</button><strong id="calendarMonth"></strong><button aria-label="Next month" onclick="changeMonth(1)" type="button">›</button></div>
 <div class="calendar-weekdays"><span data-i18n="Mon">Mon</span><span data-i18n="Tue">Tue</span><span data-i18n="Wed">Wed</span><span data-i18n="Thu">Thu</span><span data-i18n="Fri">Fri</span><span data-i18n="Sat">Sat</span><span data-i18n="Sun">Sun</span></div>
 <div class="calendar-days" id="calendarDays"></div>
-<div class="calendar-hint" data-i18n="Choose your pickup date." id="calendarHint">Choose your pickup date.</div>
+<div class="calendar-hint" id="calendarHint">Select one day or drag across dates to choose a rental period.</div>
+<div class="calendar-selection-summary" id="calendarSelectionSummary">No dates selected</div>
+<div class="calendar-actions"><button type="button" class="backbtn" onclick="cancelCalendarSelection()">Cancel</button><button type="button" class="btn" id="calendarConfirm" onclick="confirmCalendarSelection()" disabled>Confirm dates</button></div>
 </div>
-<input aria-label="Pickup date" class="date-native" id="start" type="date"/>
-<input aria-label="Return date" class="date-native" id="end" type="date"/>
+<input aria-label="Rental start date" class="date-native" id="start" type="date"/>
+<input aria-label="Rental end date" class="date-native" id="end" type="date"/>
 <div class="field full"><label data-i18n="Sizes / notes (optional)" for="size">Sizes / notes (optional)</label><input data-i18n-placeholder="e.g. boot size 42, height 178 cm" id="size" placeholder="e.g. boot size 42, height 178 cm"/></div>
 </div>
 <div class="booking-total"><div><small data-i18n="Selected package · estimated total" id="estimateLabel">Selected package · estimated total</small><span data-i18n="1 day · change dates above" id="estimateNote">1 day · change dates above</span></div><strong id="estimate">15,000 AMD</strong></div>
 <div class="modalfoot"><span class="muted" data-i18n="Demo booking · no payment will be taken">Demo booking · no payment will be taken</span><button class="btn" data-i18n="Continue →" onclick="next(2)">Continue →</button></div>
+</div>
 </div>
 <div id="p2" style="display:none"><div class="eyebrow" data-i18n="02 / YOUR DETAILS">02 / YOUR DETAILS</div><h3 data-i18n="Who’s booking?" style="font-size:24px;margin:0 0 6px">Who’s booking?</h3><p class="muted" data-i18n="Just the essentials so the rental team can contact you.">Just the essentials so the rental team can contact you.</p><div class="booking-details"><div class="field"><label data-i18n="Full name" for="name">Full name</label><input data-i18n-placeholder="Your name" id="name" placeholder="Your name"/></div><div class="field"><label data-i18n="Phone" for="phone">Phone</label><input data-i18n-placeholder="+374 ..." id="phone" placeholder="+374 ..."/></div><div class="field full"><label data-i18n="Email (optional)" for="email">Email (optional)</label><input data-i18n-placeholder="you@example.com" id="email" placeholder="you@example.com" type="email"/></div></div><div class="summary" id="sum2"></div><div class="modalfoot"><button class="backbtn" data-i18n="← Back to gear" onclick="next(1)">← Back to gear</button><button class="btn" data-i18n="Review booking →" onclick="next(3)">Review booking →</button></div></div>
 <div id="p3" style="display:none"><div class="eyebrow" data-i18n="03 / REVIEW YOUR BOOKING">03 / REVIEW YOUR BOOKING</div><h3 data-i18n="Everything look right?" style="font-size:24px;margin:0 0 6px">Everything look right?</h3><div class="summary" id="sum3"></div><p class="muted" data-i18n="On the real website, available inventory would be checked instantly and you would pay the full amount online. This prototype only demonstrates the flow.">On the real website, available inventory would be checked instantly and you would pay the full amount online. This prototype only demonstrates the flow.</p><div class="modalfoot"><button class="backbtn" data-i18n="← Edit details" onclick="next(2)">← Edit details</button><button class="btn" data-i18n="Confirm demo booking ↗" onclick="pay()">Confirm demo booking ↗</button></div></div>
@@ -254,10 +296,12 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
   document.getElementById('backdrop').classList.add('open');document.body.style.overflow='hidden';
   kind='package';pkg='Snowboard Full Ride';daily=15000;items=[['Snowboard',7500]];
   if(mode==='individual'){kind='individual';const productMap={'Mountain Twin 154':'Snowboard','Alpine XT 168':'Ski set','Helmet + Goggle Set':'Helmet + goggles'};const selected=productMap[product]||product;items=product?[[selected,itemPrices[selected]||7500]]:[['Snowboard',7500]];}
-  setMode(kind);syncCards();next(1);
+  setMode(kind);syncCards();rentalOrder={id:'local-'+Date.now(),entryMethod:kind,dates:{start:null,end:null},packages:[],setups:[],standaloneLines:[],customer:{name:'',phone:'',email:''}};
+  document.getElementById('start').value='';document.getElementById('end').value='';calendarDraft={start:'',end:''};calendarAnchor='';calendarMonth=new Date(todayLocal.getFullYear(),todayLocal.getMonth(),1);
+  beginBookingJourney();next(1);renderCalendar();
  }
  function closeBooking(){document.getElementById('backdrop').classList.remove('open');document.body.style.overflow='';document.getElementById('flow').style.display='block';document.getElementById('success').style.display='none';next(1)}
- function setMode(mode){kind=mode;document.getElementById('packs').style.display=mode==='package'?'grid':'none';document.getElementById('items').style.display=mode==='individual'?'grid':'none';document.getElementById('modePackage').classList.toggle('active',mode==='package');document.getElementById('modeIndividual').classList.toggle('active',mode==='individual');if(mode==='package'){pkg='Snowboard Full Ride';daily=15000;}else if(!items.length){items=[['Snowboard',7500]];}syncCards();update()}
+ function setMode(mode){kind=mode;rentalOrder.entryMethod=mode;document.getElementById('packs').style.display=mode==='package'?'grid':'none';document.getElementById('items').style.display=mode==='individual'?'grid':'none';document.getElementById('modePackage').classList.toggle('active',mode==='package');document.getElementById('modeIndividual').classList.toggle('active',mode==='individual');if(mode==='package'){pkg='Snowboard Full Ride';daily=15000;}else if(!items.length){items=[['Snowboard',7500]];}syncCards();update()}
  function selectPackage(name,price,el){pkg=name;daily=price;document.querySelectorAll('#packs .booking-card').forEach(x=>x.classList.remove('selected'));el.classList.add('selected');update()}
  function syncCards(){document.querySelectorAll('#items .booking-card').forEach(el=>{let name=el.dataset.item;el.classList.toggle('selected',items.some(x=>x[0]===name))});document.querySelectorAll('#packs .booking-card').forEach(el=>el.classList.toggle('selected',el.querySelector('b')?.textContent===pkg))}
  function toggle(n,p,el){let i=items.findIndex(x=>x[0]===n);if(i<0){items.push([n,p]);el.classList.add('selected')}else{items.splice(i,1);el.classList.remove('selected')}update()}
@@ -267,67 +311,67 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
  function chosen(){let base=kind==='package'?tr(pkg==='Snowboard Full Ride'?'Snowboard · boots · helmet':pkg==='Ski Full Ride'?'Skis · poles · boots · helmet':pkg):items.map(x=>tr(x[0])).join(', ');return catalogSelection?base+' — '+catalogSelection:base}
  function update(){let total=price()*days();document.getElementById('estimate').textContent=fmt(total);document.getElementById('estimateLabel').textContent=tr(kind==='package'?'Selected package · estimated total':'Selected gear · estimated total');document.getElementById('estimateNote').textContent=days()+' '+(currentLang==='ru'?'дн.':currentLang==='hy'?'օր':'day(s)')+' · '+fmt(price())+' / '+(currentLang==='ru'?'день':currentLang==='hy'?'օր':'day')}
  
- let calendarMonth = new Date(); calendarMonth.setDate(1);
- let calendarTarget = 'start';
+ let calendarMonth = new Date(new Date().getFullYear(),new Date().getMonth(),1);
  const todayLocal = new Date(); todayLocal.setHours(0,0,0,0);
  const isoLocal = d => [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');
  const fromISO = s => {let [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
- const prettyDate = s => s ? fromISO(s).toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'}) : 'Choose date';
- function openCalendar(target){
-  calendarTarget=target;
-  const chosenDate=document.getElementById(target).value;
-  if(chosenDate) calendarMonth=new Date(fromISO(chosenDate).getFullYear(),fromISO(chosenDate).getMonth(),1);
-  else if(target==='end'&&document.getElementById('start').value){let d=fromISO(document.getElementById('start').value);calendarMonth=new Date(d.getFullYear(),d.getMonth(),1)}
-  else calendarMonth=new Date(todayLocal.getFullYear(),todayLocal.getMonth(),1);
-  document.getElementById('calendarPanel').style.display='block';
-  document.getElementById('pickupTile').classList.toggle('active',target==='start');
-  document.getElementById('returnTile').classList.toggle('active',target==='end');
+ const prettyDate = s => s ? fromISO(s).toLocaleDateString(currentLang==='hy'?'hy-AM':currentLang==='ru'?'ru-RU':'en-US',{month:'short',day:'numeric',year:'numeric'}) : 'Choose date';
+ let calendarDraft={start:'',end:''},calendarAnchor='',calendarDrag=false,calendarPointer=false;
+ let rentalOrder={id:'local-'+Date.now(),entryMethod:'package',dates:{start:null,end:null},packages:[],setups:[],standaloneLines:[],customer:{name:'',phone:'',email:''}};
+ function syncOrderDates(){rentalOrder.dates.start=document.getElementById('start').value||null;rentalOrder.dates.end=document.getElementById('end').value||null;}
+ function beginBookingJourney(){
+  document.getElementById('bookingMethodStage').style.display='block';
+  document.getElementById('bookingDateStage').style.display='none';
+  document.getElementById('bookingBrowseStage').style.display='none';
+ }
+ function chooseRentalMethod(mode){
+  setMode(mode);rentalOrder.entryMethod=mode;
+  document.getElementById('bookingMethodStage').style.display='none';
+  document.getElementById('bookingDateStage').style.display='block';
+  document.getElementById('bookingBrowseStage').style.display='none';
+  calendarDraft={start:document.getElementById('start').value,end:document.getElementById('end').value};
   renderCalendar();
  }
- function changeMonth(delta){calendarMonth.setMonth(calendarMonth.getMonth()+delta);renderCalendar()}
+ function continueToBrowse(){
+  if(!calendarDraft.start||!calendarDraft.end){toast('Choose one rental date or a date range.');return}
+  if(calendarDraft.end<calendarDraft.start){toast('The end date must be on or after the start date.');return}
+  document.getElementById('start').value=calendarDraft.start;document.getElementById('end').value=calendarDraft.end;syncOrderDates();syncDateTiles();
+  document.getElementById('bookingDateStage').style.display='none';
+  document.getElementById('bookingBrowseStage').style.display='block';
+  update();
+ }
+ function backToMethod(){document.getElementById('bookingDateStage').style.display='none';document.getElementById('bookingMethodStage').style.display='block'}
+ function changeMonth(delta){calendarMonth=new Date(calendarMonth.getFullYear(),calendarMonth.getMonth()+delta,1);renderCalendar()}
+ function setCalendarMonth(value){calendarMonth=new Date(calendarMonth.getFullYear(),Number(value),1);renderCalendar()}
+ function setCalendarYear(value){calendarMonth=new Date(Number(value),calendarMonth.getMonth(),1);renderCalendar()}
+ function dateBetween(a,b,x){return x>= (a<b?a:b) && x<= (a<b?b:a)}
+ function setCalendarDraft(start,end){calendarDraft={start,end};renderCalendar()}
+ function chooseCalendarDate(iso){
+  if(!calendarAnchor||calendarDraft.start&&calendarDraft.end){calendarAnchor=iso;setCalendarDraft(iso,'');return}
+  if(iso<calendarAnchor)setCalendarDraft(iso,calendarAnchor);else setCalendarDraft(calendarAnchor,iso);
+  calendarAnchor='';
+ }
+ function startCalendarDrag(iso,event){if(event.button!==undefined&&event.button!==0)return;calendarPointer=true;calendarDrag=true;calendarAnchor=iso;setCalendarDraft(iso,iso)}
+ function moveCalendarDrag(iso){if(calendarDrag&&calendarPointer){let a=calendarAnchor;setCalendarDraft(a<iso?a:iso,a<iso?iso:a)}}
+ function endCalendarDrag(){calendarDrag=false;calendarPointer=false;if(calendarDraft.start&&calendarDraft.end)calendarAnchor=''}
+ function cancelCalendarSelection(){calendarDraft={start:document.getElementById('start').value,end:document.getElementById('end').value};calendarAnchor='';renderCalendar()}
+ function confirmCalendarSelection(){if(!calendarDraft.start||!calendarDraft.end){toast('Select a date or a date range first.');return}document.getElementById('start').value=calendarDraft.start;document.getElementById('end').value=calendarDraft.end;syncOrderDates();syncDateTiles();update();continueToBrowse()}
  function renderCalendar(){
-  const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth();
-  document.getElementById('calendarMonth').textContent=calendarMonth.toLocaleDateString(currentLang==='hy'?'hy-AM':currentLang==='ru'?'ru-RU':'en-US',{month:'long',year:'numeric'});
-  const first=new Date(y,m,1), offset=(first.getDay()+6)%7, start=new Date(y,m,1-offset);
-  const a=document.getElementById('start').value,b=document.getElementById('end').value;
-  const htmlDays=[];
-  for(let i=0;i<42;i++){
-   let d=new Date(start);d.setDate(start.getDate()+i);
-   let iso=isoLocal(d), outside=d.getMonth()!==m, disabled=d<todayLocal || (calendarTarget==='end'&&a&&d<fromISO(a));
-   let inRange=a&&b&&iso>a&&iso<b, isStart=iso===a, isEnd=iso===b, isToday=iso===isoLocal(todayLocal);
-   let cls=['calendar-day',outside?'outside':'',inRange?'range':'',isStart?'start':'',isEnd?'end':'',isToday?'today':''].filter(Boolean).join(' ');
-   htmlDays.push(`<button type="button" class="${cls}" ${disabled?'disabled':''} onclick="chooseCalendarDate('${iso}')">${d.getDate()}</button>`);
+  const y=calendarMonth.getFullYear(),m=calendarMonth.getMonth(),locale=currentLang==='hy'?'hy-AM':currentLang==='ru'?'ru-RU':'en-US';
+  const monthSelect=document.getElementById('calendarMonthSelect'),yearSelect=document.getElementById('calendarYearSelect');
+  if(monthSelect){monthSelect.innerHTML=Array.from({length:12},(_,i)=>`<option value="${i}" ${i===m?'selected':''}>${new Date(y,i,1).toLocaleDateString(locale,{month:'short'})}</option>`).join('')}
+  if(yearSelect){const years=Array.from({length:8},(_,i)=>todayLocal.getFullYear()+i);if(!years.includes(y))years.push(y);years.sort((a,b)=>a-b);yearSelect.innerHTML=years.map(v=>`<option value="${v}" ${v===y?'selected':''}>${v}</option>`).join('')}
+  const first=new Date(y,m,1),offset=(first.getDay()+6)%7,gridStart=new Date(y,m,1-offset),htmlDays=[];
+  for(let i=0;i<42;i++){let d=new Date(gridStart);d.setDate(gridStart.getDate()+i);let iso=isoLocal(d),outside=d.getMonth()!==m,disabled=d<todayLocal,selected=calendarDraft.start&&calendarDraft.end&&dateBetween(calendarDraft.start,calendarDraft.end,iso),isStart=iso===calendarDraft.start,isEnd=iso===calendarDraft.end;
+   let cls=['calendar-day',outside?'outside':'',selected?'range':'',isStart?'start':'',isEnd?'end':'',iso===isoLocal(todayLocal)?'today':''].filter(Boolean).join(' ');
+   htmlDays.push(`<button type="button" class="${cls}" data-date="${iso}" ${disabled?'disabled':''} onpointerdown="startCalendarDrag('${iso}',event)" onpointerenter="moveCalendarDrag('${iso}')" onpointerup="endCalendarDrag()" onclick="chooseCalendarDate('${iso}')">${d.getDate()}</button>`);
   }
   document.getElementById('calendarDays').innerHTML=htmlDays.join('');
-  document.getElementById('calendarHint').textContent=tr(calendarTarget==='start'?'Choose your pickup date.':'Choose your return date.');
+  document.getElementById('calendarHint').textContent='Select one day or drag across dates to choose a rental period.';
+  const summary=document.getElementById('calendarSelectionSummary');if(summary)summary.textContent=calendarDraft.start?(calendarDraft.end&&calendarDraft.end!==calendarDraft.start?prettyDate(calendarDraft.start)+' — '+prettyDate(calendarDraft.end):prettyDate(calendarDraft.start)+' · one-day rental'):'No dates selected';
+  const confirm=document.getElementById('calendarConfirm');if(confirm)confirm.disabled=!calendarDraft.start||!calendarDraft.end;
  }
- function chooseCalendarDate(iso){
-  const start=document.getElementById('start'),end=document.getElementById('end');
-  if(calendarTarget==='start'){
-   start.value=iso;
-   if(end.value&&end.value<iso)end.value='';
-   calendarTarget='end';
-   calendarMonth=new Date(fromISO(iso).getFullYear(),fromISO(iso).getMonth(),1);
-   document.getElementById('pickupTile').classList.remove('active');
-   document.getElementById('returnTile').classList.add('active');
-   document.getElementById('calendarHint').textContent=tr('Now choose your return date.');
-   syncDateTiles();renderCalendar();
-  }else{
-   if(!start.value){calendarTarget='start';chooseCalendarDate(iso);return}
-   if(iso<start.value)return;
-   end.value=iso;
-   syncDateTiles();update();
-   document.getElementById('calendarPanel').style.display='none';
-   document.getElementById('pickupTile').classList.remove('active');
-   document.getElementById('returnTile').classList.remove('active');
-  }
- }
- function syncDateTiles(){
-  document.getElementById('pickupText').textContent=prettyDate(document.getElementById('start').value);
-  document.getElementById('returnText').textContent=prettyDate(document.getElementById('end').value);
-  document.getElementById('start').min=isoLocal(todayLocal);
-  document.getElementById('end').min=document.getElementById('start').value||isoLocal(todayLocal);
- }
+ function syncDateTiles(){document.getElementById('start').min=isoLocal(todayLocal);document.getElementById('end').min=document.getElementById('start').value||isoLocal(todayLocal);}
  syncDateTiles();
 
  function next(n){
@@ -338,7 +382,7 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
   const totalLabel=ru?'Итого:':hy?'Ընդհանուր՝':'Estimated total:';
   const notProvided=ru?'Не указано':hy?'Նշված չէ':'Not provided';
   const demoNote=ru?'Демо-версия: наличие не резервируется, оплата не производится.':hy?'Դեմո տարբերակ․ առկայությունը չի ամրագրվում, վճարում չի կատարվում.':'Demo only — no inventory reservation or payment.';
-  if(n===2){let a=document.getElementById('start').value,b=document.getElementById('end').value;if(!a||!b||new Date(b)<new Date(a)){toast(tr('Choose a pickup and return date.')); return}if(kind==='individual'&&!items.length){toast(tr('Select at least one equipment item.')); return}}
+  if(n===2){let a=document.getElementById('start').value,b=document.getElementById('end').value;if(!a||!b||new Date(b)<new Date(a)){toast('Choose one rental date or a date range.'); return}if(kind==='individual'&&!items.length){toast(tr('Select at least one equipment item.')); return}}
   if(n===3){if(!document.getElementById('name').value.trim()||!document.getElementById('phone').value.trim()){toast(tr('Enter your name and phone number.')); return}let summary=`<b>${chosen()}</b><br>${document.getElementById('start').value} → ${document.getElementById('end').value}<br>${days()} ${dayLabel}<br>${sizesLabel} ${document.getElementById('size').value||notProvided}<br>${customerLabel} ${document.getElementById('name').value}<br><b>${totalLabel} ${fmt(price()*days())}</b><br><small>${demoNote}</small>`;document.getElementById('sum3').innerHTML=summary}
   step=n;[1,2,3].forEach(i=>{document.getElementById('p'+i).style.display=i===n?'block':'none';document.getElementById('st'+i).classList.toggle('active',i<=n)});
   if(n===2)document.getElementById('sum2').innerHTML=`<b>${chosen()}</b><br>${document.getElementById('start').value} → ${document.getElementById('end').value}<br>${totalLabel} <b>${fmt(price()*days())}</b>`;
