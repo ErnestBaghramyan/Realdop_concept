@@ -332,9 +332,8 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
  function dateBetween(a,b,x){return x>= (a<b?a:b) && x<= (a<b?b:a)}
  function setCalendarDraft(start,end){calendarDraft={start,end};renderCalendar()}
  function chooseCalendarDate(iso){
-  if(!calendarAnchor||calendarDraft.start&&calendarDraft.end){calendarAnchor=iso;setCalendarDraft(iso,'');return}
-  if(iso<calendarAnchor)setCalendarDraft(iso,calendarAnchor);else setCalendarDraft(calendarAnchor,iso);
-  calendarAnchor='';
+  // Keyboard activation fallback: one activation selects a one-day rental.
+  calendarAnchor='';setCalendarDraft(iso,iso);
  }
  function startCalendarDrag(iso,event){if(event.button!==undefined&&event.button!==0)return;calendarPointer=true;calendarDrag=true;calendarAnchor=iso;setCalendarDraft(iso,iso)}
  function moveCalendarDrag(iso){if(calendarDrag&&calendarPointer){let a=calendarAnchor;setCalendarDraft(a<iso?a:iso,a<iso?iso:a)}}
