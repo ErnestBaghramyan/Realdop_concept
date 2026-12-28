@@ -145,6 +145,22 @@
 .calendar-day.start,.calendar-day.end{background:var(--ink);color:#fff;border-radius:8px}
 .calendar-day:disabled{opacity:.25;cursor:not-allowed}
 .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+</style><style>
+/* Booking flow refinements */
+#bookingBrowseStage .booking-grid{gap:18px;margin-bottom:26px}
+#bookingBrowseStage .field.full{clear:both;margin-top:8px;position:relative}
+.browse-stage-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+.browse-selected-type{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+.method-continue{margin-top:20px}
+.calendar-toolbar{display:grid;grid-template-columns:42px minmax(92px,1fr) minmax(92px,1fr) 42px;align-items:center;justify-items:center;gap:12px}
+.calendar-nav{display:flex;align-items:center;justify-content:center;padding:0;line-height:1;font-size:0}
+.calendar-nav::before{content:"";width:9px;height:9px;border-top:3px solid var(--ink);border-right:3px solid var(--ink);display:block}
+.calendar-nav:first-child::before{transform:rotate(-135deg) translate(-1px,-1px)}
+.calendar-nav:last-child::before{transform:rotate(45deg) translate(-1px,-1px)}
+.calendar-select-label{position:relative;display:block;width:100%;max-width:150px}
+.calendar-select-label select{appearance:none;-webkit-appearance:none;display:block;width:100%;height:42px;text-align:center;text-align-last:center;padding:0 30px 0 12px;line-height:40px;cursor:pointer}
+.calendar-select-label::after{content:"";position:absolute;right:13px;top:50%;width:7px;height:7px;border-right:2px solid var(--ink);border-bottom:2px solid var(--ink);transform:translateY(-70%) rotate(45deg);pointer-events:none}
+@media(max-width:600px){#bookingBrowseStage .booking-grid{gap:14px;margin-bottom:22px}.calendar-toolbar{grid-template-columns:36px minmax(82px,1fr) minmax(82px,1fr) 36px;gap:7px}.calendar-nav{width:34px;height:34px}.calendar-select-label select{height:38px;font-size:14px;padding-right:25px}.calendar-select-label::after{right:10px}}
 </style></head><body>
 <div class="top"><div class="wrap"><span data-i18n="REAL DOPAMINE · RIDERS · COMMUNITY">REAL DOPAMINE · RIDERS · COMMUNITY</span><span data-i18n="YEREVAN / ARMENIA">YEREVAN / ARMENIA</span></div></div>
 <header class="nav"><div class="wrap navin"><a aria-label="RealDop home" class="logo" href="#"><img alt="RealDop silver logo" src="assets/images/site/visual-06.webp"/><small data-i18n="SNOWBOARD &amp; SKI RENTAL">SNOWBOARD &amp; SKI RENTAL</small></a><nav class="links"><a data-i18n="Rental" href="#rental">Rental</a><a data-i18n="Baraholka" href="#baraholka">Baraholka</a><a data-i18n="Community" href="#community">Community</a><a data-i18n="Contact" href="#contact">Contact</a></nav><div class="right"><button class="lang active" onclick="setLang('en',this)">EN</button><button class="lang" onclick="setLang('ru',this)">RU</button><button class="lang" onclick="setLang('hy',this)">ՀՅ</button><button class="btn" data-i18n="Book now ↗" onclick="openBooking()">Book now ↗</button></div></div></header>
@@ -175,6 +191,7 @@
 <div id="bookingMethodStage">
 <div class="booking-section-title" data-i18n="How do you want to rent?">How do you want to rent?</div>
 <div class="mode-switch"><button class="active" data-i18n="Ready-made packages" id="modePackage" onclick="chooseRentalMethod('package')">Ready-made packages</button><button data-i18n="Choose individual gear" id="modeIndividual" onclick="chooseRentalMethod('individual')">Choose individual gear</button></div>
+<div class="modalfoot method-continue"><span class="muted">You can change this selection before continuing.</span><button class="btn" type="button" onclick="continueToDates()">Continue →</button></div>
 </div>
 <div id="bookingDateStage" style="display:none">
 <div class="booking-section-title">Choose your rental dates</div>
@@ -199,6 +216,7 @@
 <div class="modalfoot"><button class="backbtn" onclick="backToMethod()" type="button">← Back</button><button class="btn" onclick="confirmCalendarSelection()" type="button">Confirm dates →</button></div>
 </div>
 <div id="bookingBrowseStage" style="display:none">
+<div class="browse-stage-toolbar"><span class="browse-selected-type" id="browseSelectedType">Ready-made packages</span><button type="button" class="backbtn" onclick="changeRentalType()">Change rental type</button></div>
 <div class="booking-grid" id="packs">
 <button class="booking-card selected" onclick="selectPackage('Snowboard Full Ride',15000,this)"><span class="gear-visual"><img alt="Snowboard icon" class="gear-icon-img" src="assets/images/site/visual-10.webp"></span><span class="gear-copy"><b data-i18n="Snowboard Full Ride">Snowboard Full Ride</b><small data-i18n="Snowboard · boots · helmet">Snowboard · boots · helmet</small><strong data-i18n="15,000 AMD / day">15,000 AMD / day</strong><span class="photo-pending" data-i18n="Product photo coming soon">Product photo coming soon</span></span><span class="tick">✓</span></button>
 <button class="booking-card" onclick="selectPackage('Ski Full Ride',15000,this)"><span class="gear-visual"><img alt="Ski set icon" class="gear-icon-img" src="assets/images/site/visual-11.webp"></span><span class="gear-copy"><b data-i18n="Ski Full Ride">Ski Full Ride</b><small data-i18n="Skis · poles · boots · helmet">Skis · poles · boots · helmet</small><strong data-i18n="15,000 AMD / day">15,000 AMD / day</strong><span class="photo-pending" data-i18n="Product photo coming soon">Product photo coming soon</span></span><span class="tick">✓</span></button>
@@ -311,11 +329,18 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
  }
  function chooseRentalMethod(mode){
   setMode(mode);rentalOrder.entryMethod=mode;
+ }
+ function continueToDates(){
   document.getElementById('bookingMethodStage').style.display='none';
   document.getElementById('bookingDateStage').style.display='block';
   document.getElementById('bookingBrowseStage').style.display='none';
   calendarDraft={start:document.getElementById('start').value,end:document.getElementById('end').value};
   renderCalendar();
+ }
+ function changeRentalType(){
+  document.getElementById('bookingBrowseStage').style.display='none';
+  document.getElementById('bookingMethodStage').style.display='block';
+  document.getElementById('bookingDateStage').style.display='none';
  }
  function continueToBrowse(){
   if(!calendarDraft.start||!calendarDraft.end){toast('Choose one rental date or a date range.');return}
@@ -323,6 +348,7 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
   document.getElementById('start').value=calendarDraft.start;document.getElementById('end').value=calendarDraft.end;syncOrderDates();syncDateTiles();
   document.getElementById('bookingDateStage').style.display='none';
   document.getElementById('bookingBrowseStage').style.display='block';
+  const type=document.getElementById('browseSelectedType');if(type)type.textContent=kind==='package'?'Ready-made packages':'Choose individual gear';
   update();
  }
  function backToMethod(){document.getElementById('bookingDateStage').style.display='none';document.getElementById('bookingMethodStage').style.display='block'}
