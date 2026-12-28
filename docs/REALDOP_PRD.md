@@ -63,7 +63,7 @@ These decisions are agreed and form the current baseline.
 2. Customer chooses a rental method:
    - **Ready-made package**
    - **Build Your Own**
-3. Customer selects pickup and return dates.
+3. Customer selects a rental date or continuous date range in one calendar.
 4. The system validates the date range and makes the selected period available to the package catalogue or product catalogue.
 5. Customer browses packages or products with availability for the selected dates.
 6. Customer selects package(s) and/or individual equipment, including variants, sizes, and quantities.
@@ -77,12 +77,14 @@ These decisions are agreed and form the current baseline.
 
 Rental dates are selected immediately after the customer chooses the rental method and before they browse packages or products. This is intentional: availability labels should be date-specific throughout selection, rather than provisional until the end.
 
+Use one compact calendar rather than separate pickup-date and return-date controls. The calendar opens on the current local month and year, supports month/year selection and previous/next navigation, and allows a continuous date range to be selected by dragging across dates. A single selected date represents a one-day rental (start and end are the same date). Dragging must not be the only interaction: provide a click-based range-selection fallback suitable for touch and accessibility. The selected period must be clearly highlighted and applied only after confirmation; cancelling discards unconfirmed edits. The reference image supplied on 2026-12-28 is behavioral inspiration only; use RealDop's established design system rather than copying its exact UI.
+
 Customers may change dates later. A date change must trigger revalidation of every affected package, product variant, quantity, and basket line. If something is no longer available, clearly identify the affected item and offer a path to change or remove it.
 
 ### 3.3 Rental method: Ready-made package
 
 1. Customer chooses Ready-made package.
-2. Customer selects pickup and return dates.
+2. Customer selects a rental date or date range.
 3. Customer browses packages with availability for that date range.
 4. Package availability is determined by all required components and the requested package quantity.
 5. Customer selects a package and configures any permitted variants or optional upgrades.
@@ -341,8 +343,8 @@ The booking review should summarize the entire order, not only the last setup or
 **Acceptance:** Each method proceeds to rental date selection before package/product browsing.
 
 ### FR-02 — Date selection
-**Requirement:** Customer selects pickup and return dates before browsing.  
-**Acceptance:** Invalid date ranges are rejected; selected dates remain visible and can be changed later.
+**Requirement:** Customer selects one rental date or a continuous date range in one calendar before browsing.  
+**Acceptance:** The calendar defaults to the current month/year; supports month/year navigation; supports drag range selection, single-date selection, and a touch-compatible click fallback; confirms or cancels changes; rejects past dates and invalid ranges; and keeps the selected period visible and editable later.
 
 ### FR-03 — Date-specific catalogue availability
 **Requirement:** Package and product availability reflects selected dates.  
@@ -487,6 +489,7 @@ The date picker or its surrounding date-change interface must explain that chang
 
 | Version | Date | Change |
 |---|---|---|
+| 1.2 | 2026-12-28 | Replaced separate pickup/return date controls with a single calendar supporting drag range selection and one-day selection; added month/year navigation, confirmation/cancellation, and touch-accessible selection requirements. |
 | 1.1 | 2026-12-28 | Confirmed Setup 1/Setup 2 labels, multiple package quantities with component-level availability, incomplete custom setups, and date-change warnings with basket-item preservation. |\n| 1.0 | 2026-12-28 | Consolidated rental journey and product decisions: early date selection, date-specific availability, shared basket, multiple setups, variants/quantities, bindings, optional clothing/accessories, and daily-rate pricing baseline. |
 
 ### Document maintenance rule
