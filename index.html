@@ -239,7 +239,6 @@ document.getElementById('catalogFilters').addEventListener('click',function(even
 window.filterCatalog=filterCatalog;window.filterCategoryGroup=filterCategoryGroup;window.showMoreProducts=showMoreProducts;window.chooseCatalogProduct=chooseCatalogProduct;
 function showMoreProducts(){catalogLimit+=12;renderCatalog()}
 function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['Jackets & Anoraks','Pants & Bibs','One-Piece Snowsuits','Two-Piece Sets'].includes(category)){toast('Clothing item selected: '+name+'. Clothing rental options and pricing will be confirmed with RealDop.');return;}openBooking('individual',rentalCategoryMap[category]||'Snowboard');}
-renderCatalog();
 
 function escapeCatalog(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
 function filterCatalog(c){catalogFilter=c;catalogLimit=12;renderCatalog()}
