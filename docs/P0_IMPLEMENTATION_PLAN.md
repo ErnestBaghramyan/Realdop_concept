@@ -318,9 +318,28 @@ The current prototype must continue to state honestly that demo confirmation is 
 
 ---
 
+## 11. Custom setup builder UI implementation
+
+The current setup state model and validation rules remain unchanged. The UI implementation should replace the plain text form presentation with the following structure:
+
+1. **Empty state:** a visually composed introduction panel with short guidance and two prominent, distinct setup actions (snowboard and ski), each with a simple line icon.
+2. **Setup card:** one card per setup, containing its sequential label, type, Ready/Needs details status, and a compact secondary remove control.
+3. **Required equipment:** two clearly labelled field panels per setup: board/skis size or length, and the corresponding boot size. Both are required and visually marked as such.
+4. **Optional equipment:** icon tiles with both icon and text label, implemented as accessible toggle buttons/checkboxes with clear selected states. Helmet and goggles are available for both setup types; ski poles are available only for ski setups.
+5. **Responsive behavior:** required fields stack on narrow screens; optional tiles wrap; buttons and controls retain comfortable touch targets.
+
+Implementation guardrails:
+- Do not change the underlying setup object, validation conditions, pricing calculation, or booking stage transitions as part of this visual pass.
+- Preserve field values and selections on every rerender.
+- Keep optional equipment genuinely optional; it must not affect setup readiness.
+- Keep the existing multiple-setup add/remove and sequential renumbering behavior.
+- Use inline SVG line icons or existing local assets; do not add an external icon dependency.
+- Test empty state, adding each setup type, mixed/multiple setups, toggling every optional component, removing a middle setup, required-field validation, and mobile layout.
+
 ## Change log
 
 | Version | Date | Changes |
 |---|---|---|
 | 1.0 | 2026-12-28 | Initial approved P0 architecture, shared rental-order model, booking journey, unified calendar behavior, basket requirements, catalogue integration, implementation sequence, acceptance tests, and exclusions. |
+| 1.2 | 2026-12-29 | Added visual setup-builder implementation requirements while explicitly preserving setup state, composition, validation, pricing, and navigation behavior. |
 | 1.1 | 2026-12-29 | Defined snowboard/ski setup composition, distinct boot types, optional components, product attributes, setup status, and blocking validation rules. |
