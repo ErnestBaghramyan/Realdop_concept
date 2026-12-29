@@ -412,6 +412,7 @@ window.chooseCatalogProduct=chooseCatalogProduct;window.toggleCatalogBasket=togg
  function goBackBookingStage(){
   // Return exactly one visible booking stage at a time.
   if(step===3){next(2);updateBookingStageBack();return;}
+  if(step===2&&catalogCheckoutMode){closeBooking();toggleCatalogBasket(true);return;}
   if(step===2){
    step=1;
    document.getElementById('p1').style.display='block';
