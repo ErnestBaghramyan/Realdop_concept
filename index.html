@@ -544,7 +544,18 @@ window.chooseCatalogProduct=chooseCatalogProduct;window.toggleCatalogBasket=togg
    }).join('');
   }
   if(rentalOrder.entryMethod==='package')return rentalOrder.packages.map(x=>'<article class="order-item order-item-simple"><div class="order-item-main"><div class="order-item-name">'+escapeSetupValue(x.name)+'</div><div class="order-item-meta">Qty '+Number(x.quantity||1)+'</div></div><div class="order-item-price">'+(Number(x.unitPrice)>0?fmt(Number(x.unitPrice)*Number(x.quantity||1)*days()):'Price to be confirmed')+'</div></article>').join('');
-  return rentalOrder.setups.map(x=>'<article class="order-item order-item-simple"><div class="order-item-main"><div class="order-item-name">'+escapeSetupValue(x.label||'Rental setup')+'</div><div class="order-item-meta">'+(x.type==='snowboard'?'Snowboard + snowboard boots':'Skis + ski boots')+' · '+escapeSetupValue(x.type==='snowboard'?x.components.boardSize:x.components.skiSize)+' / '+escapeSetupValue(x.components.bootSize)+'</div></div></article>').join('');
+  return rentalOrder.setups.map(x=>{
+   const c=x.components||{};
+   const base=x.type==='snowboard'?'Snowboard + snowboard boots':'Skis + ski boots';
+   const primarySize=x.type==='snowboard'?c.boardSize:c.skiSize;
+   const selectedOptions=[];
+   if(c.helmet)selectedOptions.push('Helmet');
+   if(c.goggles)selectedOptions.push('Goggles');
+   if(c.poles)selectedOptions.push('Ski poles');
+   const equipment=[base,...selectedOptions].join(' · ');
+   const sizes=[primarySize,c.bootSize].filter(Boolean).map(escapeSetupValue).join(' / ');
+   return '<article class="order-item order-item-simple"><div class="order-item-main"><div class="order-item-name">'+escapeSetupValue(x.label||'Rental setup')+'</div><div class="order-item-meta">'+equipment+(sizes?' · '+sizes:'')+'</div></div></article>';
+  }).join('');
  }
  function bookingOrderDetails(includeCustomer){
   const start=prettyDate(rentalOrder.dates.start),end=prettyDate(rentalOrder.dates.end);
