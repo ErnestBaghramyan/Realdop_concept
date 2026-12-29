@@ -1,7 +1,7 @@
 # RealDop — P0 Technical Implementation Plan
 
 **Document status:** Approved implementation baseline  
-**Version:** 1.1  
+**Version:** 1.2  
 **Last updated:** 2026-12-29  
 **Repository:** [ErnestBaghramyan/Realdop_concept](https://github.com/ErnestBaghramyan/Realdop_concept)  
 **Related documents:** [PRD](./REALDOP_PRD.md) · [Implementation Gap Analysis](./IMPLEMENTATION_GAP_ANALYSIS_V1.md)
@@ -341,5 +341,5 @@ Implementation guardrails:
 | Version | Date | Changes |
 |---|---|---|
 | 1.0 | 2026-12-28 | Initial approved P0 architecture, shared rental-order model, booking journey, unified calendar behavior, basket requirements, catalogue integration, implementation sequence, acceptance tests, and exclusions. |
-| 1.2 | 2026-12-29 | Added visual setup-builder implementation requirements while explicitly preserving setup state, composition, validation, pricing, and navigation behavior. |
 | 1.1 | 2026-12-29 | Defined snowboard/ski setup composition, distinct boot types, optional components, product attributes, setup status, and blocking validation rules. |
+| 1.2 | 2026-12-29 | Added visual setup-builder implementation requirements while explicitly preserving setup state, composition, validation, pricing, and navigation behavior. |
