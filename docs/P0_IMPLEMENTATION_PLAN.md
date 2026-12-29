@@ -1,7 +1,7 @@
 # RealDop — P0 Technical Implementation Plan
 
 **Document status:** Approved implementation baseline  
-**Version:** 1.2  
+**Version:** 1.3  
 **Last updated:** 2026-12-29  
 **Repository:** [ErnestBaghramyan/Realdop_concept](https://github.com/ErnestBaghramyan/Realdop_concept)  
 **Related documents:** [PRD](./REALDOP_PRD.md) · [Implementation Gap Analysis](./IMPLEMENTATION_GAP_ANALYSIS_V1.md)
@@ -79,6 +79,102 @@ Implement state operations as discrete functions rather than mutating unrelated 
 - Derive order completeness and displayed totals from the order state.
 
 The UI must not be the source of truth. Rendering, review summaries, and totals should derive from the shared order model.
+
+
+### 2.3 P0.1 state foundation contract
+
+This section records the current source dependencies and the migration boundary for P0.1. It is an implementation contract for the static prototype, not a production API schema.
+
+#### Current source findings
+
+The current `index.html` contains a partially introduced `rentalOrder` object, but it is not yet authoritative:
+
+- `rentalOrder.entryMethod` is updated by `setMode()`, while the separate `kind` variable still controls package/build branching, pricing, summaries, and validation.
+- `selectPackage()` writes `pkg` and `daily` only. It does not create or update a record in `rentalOrder.packages`.
+- `rentalOrder.setups` is the only selection collection currently populated by the setup builder.
+- `rentalOrder.standaloneLines` is initialized but unused. The legacy `items` array is also not the active selection model.
+- `rentalOrder.dates` is synchronized from the hidden `#start` and `#end` inputs by `syncOrderDates()`, but pricing and day-count logic read those DOM inputs directly.
+- Customer name, phone, and email are held in the form inputs. The `rentalOrder.customer` object is initialized but is not synchronized.
+- `catalogSelection` is a separate global, not part of the order. Exact catalogue-to-order integration remains P0.3 and must not be improvised during P0.1.
+- `step` represents the visible details/review substep. It is presentation/navigation state, not rental-order data, and may remain separate.
+- `openBooking()` currently creates a new order and clears dates every time it is called. This is incompatible with persistent order state and must be changed so opening/reopening the booking interface does not silently discard an existing in-progress order.
+- Package/build visibility and selected styling are currently driven by legacy variables and DOM classes. These become render outputs derived from the order state.
+
+#### Canonical P0.1 state shape
+
+Keep the existing conceptual order shape and make its fields authoritative:
+
+```js
+rentalOrder = {
+  id: "local-order-id",
+  entryMethod: "package" | "build",
+  dates: { start: null, end: null },
+  packages: [],
+  setups: [],
+  standaloneLines: [],
+  customer: { name: "", phone: "", email: "" }
+};
+```
+
+P0.1 selection records:
+
+- Package selection: stable selection ID, stable package ID, display name, quantity, and the current prototype's package price value. Keep package identity and package-level pricing together. The existing two package cards may use stable local IDs; do not invent a larger package catalogue.
+- Setup: preserve the existing setup ID, sequential label, type, component values, and status. Do not change its current UI composition or validation rules in this work package.
+- Standalone line: preserve the collection in the model and define the operation boundary, but do not implement catalogue product classification or catalogue handoff here; that belongs to P0.3.
+- Dates and customer fields: store normalized values in `rentalOrder`; DOM controls are input/render adapters, not independent sources of truth.
+
+The UI's existing `individual` mode maps to canonical `entryMethod: "build"`. Keep user-facing wording and existing DOM IDs/classes stable unless a minimal change is required. Do not retain a second mutable `kind` state after migration.
+
+#### Action-to-state ownership
+
+| User action / event | Authoritative read | State update required | UI consequence |
+|---|---|---|---|
+| Start a genuinely new booking | None | Create one new `rentalOrder` with empty collections, dates, and customer fields | Reset form/calendar presentation for the new order |
+| Open or reopen booking for the current order | Existing `rentalOrder` | No reset | Render current order and restore current dates/customer values |
+| Choose Ready-made / Build Your Own | `rentalOrder.entryMethod` | Set `entryMethod` to `package` or `build` | Render the corresponding initial browse path |
+| Select a package card | Package selection collection | Add or update the selected package record; do not write to `pkg`/`daily` globals | Reflect selected package and derived estimate |
+| Change package quantity (when control is introduced) | Matching package record | Update its quantity | Re-render selected quantity and derived estimate |
+| Add/remove/update a setup | `rentalOrder.setups` | Mutate only the matching setup record; renumber labels after removal | Re-render setup builder and derived readiness |
+| Change a setup size or optional component | Matching setup record | Update that component value | Re-render setup status and estimate |
+| Edit or confirm dates | Calendar draft plus applied order dates | Draft edits stay temporary; Confirm writes both dates to `rentalOrder.dates`; Cancel leaves applied dates unchanged | Render date tiles/calendar from order dates |
+| Enter customer details | `rentalOrder.customer` | Update the matching field on input and restore fields from state when reopened | Details and review screens read the order customer object |
+| Calculate rental days / estimate | `rentalOrder.dates` and current selection records | No mutation | Derive values; do not read hidden inputs or legacy pricing variables |
+| Build review summary | Entire `rentalOrder` | No mutation | Render from order data; no dependency on `kind`, `pkg`, `daily`, `items`, or `catalogSelection` |
+| Navigate between method/date/browse/details/review | Order state plus UI stage | No order reset; stage changes only | Preserve all order data |
+| Close booking modal | `rentalOrder` | No mutation | Hide modal only; retain in-progress order |
+| Explicitly start over (if/when exposed) | Current order | Replace with a newly created order | Clear UI as a consequence of the new order |
+
+#### P0.1 implementation boundaries
+
+In scope:
+
+1. Add explicit order creation and state-operation functions.
+2. Make entry method, package selection, setups, dates, and customer details read/write through `rentalOrder`.
+3. Remove duplicate mutable order state (`kind`, `pkg`, `daily`, and unused `items`) once all their active consumers are migrated.
+4. Keep `step` and calendar draft/pointer state as UI-only state.
+5. Make `price()`, `days()`, selected-package styling, and current review/estimate inputs derive from order state to the extent supported by the current prototype.
+6. Change booking open/close behavior so modal visibility does not create or destroy an order. New-order creation must be an explicit operation.
+7. Preserve current UI, translations, calendar behavior, setup builder, and navigation.
+
+Out of scope for P0.1:
+
+- Shared basket UI and edit/remove controls across all selection types (P0.2).
+- Exact catalogue product IDs, product configuration, variants, and catalogue handoff (P0.3).
+- New package composition rules, compatibility logic, availability, or inventory.
+- New pricing policy or rental-day counting policy. Preserve current prototype values and provisional inclusive day counting.
+- A backend, persistence across page reloads, or production reservation behavior.
+
+#### P0.1 acceptance checks
+
+- There is one authoritative `rentalOrder`; no parallel mutable package/build/order data remains.
+- Selecting either existing package updates `rentalOrder.packages` and the displayed estimate.
+- Adding, editing, and removing setups changes only the corresponding order records; multiple setups remain intact.
+- Confirmed dates are stored in `rentalOrder.dates`; estimate/day-count logic reads those values.
+- Customer fields update `rentalOrder.customer` and are restored from it when the modal is reopened.
+- Closing and reopening the modal preserves the in-progress order; starting a new order is explicit.
+- Review/estimate output is derived from the order model, not legacy globals.
+- Existing method/date/browse/details/review navigation, calendar interaction, translations, catalogue browsing, and setup-builder behavior are not regressed.
+- JavaScript syntax validation passes. Manual browser testing remains required and must be reported separately; syntax validation is not runtime verification.
 
 ## 3. P0.1 — Booking journey and date selection
 
