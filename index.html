@@ -622,4 +622,5 @@ catalogFilterHost.addEventListener('click',function(event){const b=event.target.
 const subfilterHost=document.getElementById('catalogSubfilters');
 if(subfilterHost)subfilterHost.addEventListener('click',function(event){const b=event.target.closest('[data-subfilter]');if(!b)return;catalogSubfilter=b.getAttribute('data-subfilter');catalogLimit=12;renderCatalog();});
 renderCatalog();
+renderCatalogBasket();
 </script></html>
