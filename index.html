@@ -134,6 +134,40 @@
 .cat.category-tile:focus-visible{outline:2px solid var(--orange)}
 .cat.category-tile a{position:relative;z-index:1}
 .catalog-empty{grid-column:1/-1;padding:48px 24px;text-align:center;background:#eeece6;color:#626760;border-radius:12px;font-size:12px;letter-spacing:.08em;text-transform:uppercase}
+
+/* v13: polished, expandable booking order summary */
+.order-summary-disclosure{margin:18px 0 8px;border:1px solid #d8dad3;border-radius:12px;background:#fff;overflow:hidden}
+.order-summary-disclosure>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px 16px}
+.order-summary-disclosure>summary::-webkit-details-marker{display:none}
+.order-summary-disclosure>summary>span:first-child{display:flex;flex-direction:column;gap:4px}
+.order-summary-disclosure summary small,.order-summary-label{font-size:9px;font-weight:900;letter-spacing:.13em;color:#737b74}
+.order-summary-disclosure summary strong{font-size:18px;line-height:1.15}
+.order-summary-toggle{font-size:10px;font-weight:800;color:#555e58;white-space:nowrap}
+.order-summary-toggle b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#f0eee8;margin-left:5px;font-size:13px}
+.order-summary-disclosure[open] .order-summary-toggle b{transform:rotate(45deg)}
+.order-summary-card{padding:15px 16px 12px;border-top:1px solid #ecece6;background:#fff}
+.order-summary-top{display:flex;justify-content:space-between;gap:12px;padding-bottom:13px;border-bottom:1px solid #ecece6}
+.order-summary-top>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.order-summary-top strong{font-size:12px;line-height:1.35}
+.order-summary-top small{font-size:10px;color:#737b74}
+.order-summary-total{text-align:right;align-items:flex-end}
+.order-summary-total strong{font-size:16px}
+.order-items{display:flex;flex-direction:column}
+.order-item{display:grid;grid-template-columns:62px minmax(0,1fr) auto;gap:11px;align-items:center;padding:12px 0;border-bottom:1px solid #efefe9;min-width:0}
+.order-item-image{width:62px;height:62px;border-radius:8px;background:#f0f1ed;overflow:hidden;display:grid;place-items:center}
+.order-item-image img{width:100%;height:100%;object-fit:contain;mix-blend-mode:multiply}
+.order-item-placeholder{font-size:8px;letter-spacing:.12em;color:#8b928b}
+.order-item-main{min-width:0}
+.order-item-name{font-size:12px;font-weight:900;line-height:1.3}
+.order-item-meta{font-size:10px;line-height:1.45;color:#69716b;margin-top:3px}
+.order-item-price{font-size:10px;font-weight:900;text-align:right;max-width:115px;line-height:1.35}
+.order-item-simple{grid-template-columns:minmax(0,1fr) auto;padding:11px 0}
+.order-customer{display:flex;flex-direction:column;gap:4px;padding-top:12px}
+.order-customer strong{font-size:12px}
+.order-customer>span:not(.order-summary-label){font-size:11px;color:#626a64}
+.order-demo-note{font-size:9px;line-height:1.5;color:#7a817b;margin:12px 0 0}
+#sum3 .order-summary-card{border:1px solid #d8dad3;border-radius:12px;margin:16px 0}
+@media(max-width:520px){.order-summary-top{flex-direction:column}.order-summary-total{text-align:left;align-items:flex-start}.order-item{grid-template-columns:54px minmax(0,1fr) auto;gap:8px}.order-item-image{width:54px;height:54px}.order-item-price{max-width:90px;font-size:9px}}
 </style><style>
 .booking-card .gear-visual{background:#f2f2ef;color:inherit;}
 .booking-card .gear-visual .gear-icon-img{display:block;width:64px;height:64px;object-fit:contain;}
@@ -499,6 +533,23 @@ window.chooseCatalogProduct=chooseCatalogProduct;window.toggleCatalogBasket=togg
  function syncDateTiles(){document.getElementById('start').min=isoLocal(todayLocal);document.getElementById('end').min=document.getElementById('start').value||isoLocal(todayLocal);}
  syncDateTiles();
 
+ function bookingProductRows(){
+  if(rentalOrder.standaloneLines&&rentalOrder.standaloneLines.length){
+   return rentalOrder.standaloneLines.map(x=>{
+    const image=x.image?'<img src="'+escapeSetupValue(x.image)+'" alt="'+escapeSetupValue(x.name)+'" loading="lazy">':'<div class="order-item-placeholder">GEAR</div>';
+    const variant=[x.brand,x.variant].filter(Boolean).map(escapeSetupValue).join(' · ');
+    const daily=Number(x.dailyRate)>0?fmt(Number(x.dailyRate))+' / day':'Price to be confirmed';
+    const lineTotal=Number(x.dailyRate)>0?fmt(Number(x.dailyRate)*Number(x.quantity||1)*days()):'Price to be confirmed';
+    return '<article class="order-item"><div class="order-item-image">'+image+'</div><div class="order-item-main"><div class="order-item-name">'+escapeSetupValue(x.name)+'</div><div class="order-item-meta">'+(variant?variant+' · ':'')+escapeSetupValue(x.size||'Size not specified')+'</div><div class="order-item-meta">Qty '+Number(x.quantity||1)+' · '+daily+'</div></div><div class="order-item-price">'+lineTotal+'</div></article>';
+   }).join('');
+  }
+  if(rentalOrder.entryMethod==='package')return rentalOrder.packages.map(x=>'<article class="order-item order-item-simple"><div class="order-item-main"><div class="order-item-name">'+escapeSetupValue(x.name)+'</div><div class="order-item-meta">Qty '+Number(x.quantity||1)+'</div></div><div class="order-item-price">'+(Number(x.unitPrice)>0?fmt(Number(x.unitPrice)*Number(x.quantity||1)*days()):'Price to be confirmed')+'</div></article>').join('');
+  return rentalOrder.setups.map(x=>'<article class="order-item order-item-simple"><div class="order-item-main"><div class="order-item-name">'+escapeSetupValue(x.label||'Rental setup')+'</div><div class="order-item-meta">'+(x.type==='snowboard'?'Snowboard + snowboard boots':'Skis + ski boots')+' · '+escapeSetupValue(x.type==='snowboard'?x.components.boardSize:x.components.skiSize)+' / '+escapeSetupValue(x.components.bootSize)+'</div></div></article>').join('');
+ }
+ function bookingOrderDetails(includeCustomer){
+  const start=prettyDate(rentalOrder.dates.start),end=prettyDate(rentalOrder.dates.end);
+  return '<div class="order-summary-card"><div class="order-summary-top"><div><span class="order-summary-label">RENTAL PERIOD</span><strong>'+escapeSetupValue(start)+' — '+escapeSetupValue(end)+'</strong><small>'+days()+' '+(currentLang==='ru'?'дн.':currentLang==='hy'?'օր':'day(s)')+'</small></div><div class="order-summary-total"><span>ESTIMATED TOTAL</span><strong>'+escapeSetupValue(priceSummary())+'</strong></div></div><div class="order-items">'+bookingProductRows()+'</div>'+(includeCustomer?'<div class="order-customer"><span class="order-summary-label">BOOKED BY</span><strong>'+escapeSetupValue(rentalOrder.customer.name)+'</strong><span>'+escapeSetupValue(rentalOrder.customer.phone)+'</span>'+(rentalOrder.customer.email?'<span>'+escapeSetupValue(rentalOrder.customer.email)+'</span>':'')+'</div>':'')+'<p class="order-demo-note">'+(currentLang==='ru'?'Демо-версия: наличие не резервируется, оплата не производится.':currentLang==='hy'?'Դեմո տարբերակ․ առկայությունը չի ամրագրվում, վճարում չի կատարվում.':'Demo only — no inventory reservation or payment.')+'</p></div>';
+ }
  function next(n){
   const ru=currentLang==='ru',hy=currentLang==='hy';
   const dayLabel=ru?'дн.':hy?'օր':'day(s)';
@@ -508,9 +559,9 @@ window.chooseCatalogProduct=chooseCatalogProduct;window.toggleCatalogBasket=togg
   const notProvided=ru?'Не указано':hy?'Նշված չէ':'Not provided';
   const demoNote=ru?'Демо-версия: наличие не резервируется, оплата не производится.':hy?'Դեմո տարբերակ․ առկայությունը չի ամրագրվում, վճարում չի կատարվում.':'Demo only — no inventory reservation or payment.';
   if(n===2){let a=rentalOrder.dates.start,b=rentalOrder.dates.end;if(!a||!b||new Date(b)<new Date(a)){toast('Choose one rental date or a date range.'); return}if(rentalOrder.entryMethod==='build'&&!rentalOrder.setups.length&&!(rentalOrder.standaloneLines&&rentalOrder.standaloneLines.length)){toast('Add at least one item to your rental.');return}if(rentalOrder.entryMethod==='build'&&rentalOrder.setups.some(x=>!setupIsReady(x))){toast('Complete the required sizes for every setup before continuing.');return}}
-  if(n===3){rentalOrder.customer.name=document.getElementById('name').value.trim();rentalOrder.customer.phone=document.getElementById('phone').value.trim();rentalOrder.customer.email=document.getElementById('email').value.trim();if(!rentalOrder.customer.name||!rentalOrder.customer.phone){toast(tr('Enter your name and phone number.')); return}let detail=rentalOrder.standaloneLines&&rentalOrder.standaloneLines.length?rentalOrder.standaloneLines.map(x=>escapeSetupValue(x.name)+' ('+escapeSetupValue(x.size)+', qty '+x.quantity+')').join('<br>'):rentalOrder.entryMethod==='build'?rentalOrder.setups.map(x=>x.label+': '+(x.type==='snowboard'?'Snowboard + snowboard boots':'Skis + ski boots')+' (sizes: '+(x.type==='snowboard'?x.components.boardSize:x.components.skiSize)+' / '+x.components.bootSize+')').join('<br>'):rentalOrder.packages.map(x=>x.name+' × '+x.quantity).join(', ');let summary=`<b>${chosen()}</b><br>${detail}<br>${document.getElementById('start').value} → ${document.getElementById('end').value}<br>${days()} ${dayLabel}<br>${sizesLabel} ${document.getElementById('size').value||notProvided}<br>${customerLabel} ${rentalOrder.customer.name}<br><b>${totalLabel} ${priceSummary()}</b><br><small>${demoNote}</small>`;document.getElementById('sum3').innerHTML=summary}
+  if(n===3){rentalOrder.customer.name=document.getElementById('name').value.trim();rentalOrder.customer.phone=document.getElementById('phone').value.trim();rentalOrder.customer.email=document.getElementById('email').value.trim();if(!rentalOrder.customer.name||!rentalOrder.customer.phone){toast(tr('Enter your name and phone number.')); return}document.getElementById('sum3').innerHTML=bookingOrderDetails(true)}
   step=n;[1,2,3].forEach(i=>{document.getElementById('p'+i).style.display=i===n?'block':'none';document.getElementById('st'+i).classList.toggle('active',i<=n)});
-  if(n===2)document.getElementById('sum2').innerHTML=`<b>${chosen()}</b><br>${document.getElementById('start').value} → ${document.getElementById('end').value}<br>${totalLabel} <b>${priceSummary()}</b>`;
+  if(n===2)document.getElementById('sum2').innerHTML='<details class="order-summary-disclosure"><summary><span><small>ORDER SUMMARY · '+(rentalOrder.standaloneLines||[]).length+' ITEMS</small><strong>'+escapeSetupValue(priceSummary())+'</strong></span><span class="order-summary-toggle">View details <b>＋</b></span></summary>'+bookingOrderDetails(false)+'</details>';
   update();
   updateBookingStageBack();
  }
