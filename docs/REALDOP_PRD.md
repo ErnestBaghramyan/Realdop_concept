@@ -531,10 +531,25 @@ The date picker or its surrounding date-change interface must explain that chang
 - Confirming the demo booking replaces the booking modal entirely with one centered confirmation view. The previous booking modal, its close control, and the review screen must not remain visible behind or alongside the confirmation.
 - Calendar month-navigation arrows must be visually centered within their circular controls.
 
-## 16. Change log
+## 16. Custom setup builder visual design
+
+The custom setup builder retains the approved composition and validation behavior while presenting it as a polished, visual configurator.
+
+- The empty state must be a designed panel with a concise explanation and distinct visual actions for **Add snowboard setup** and **Add ski setup**. Avoid unstyled explanatory text followed by floating buttons.
+- Each created setup is a separate card with a clear setup number, setup type, completeness status, and a compact remove action.
+- Required equipment is shown in a dedicated required-equipment area. Snowboard setups require snowboard size/length and snowboard boot size; ski setups require ski size/length and ski boot size. Required fields must be visibly marked and must remain distinct from optional equipment.
+- Required size fields use consistent labelled field cards, clear units/examples, and readable spacing. Keep values when the user changes optional selections or edits another field.
+- Optional equipment is presented as selectable icon tiles with visible selected/unselected states. Both setup types offer helmet and goggles; ski setups additionally offer ski poles. Icons must be accompanied by text labels and accessible button semantics; icons alone are insufficient.
+- The remove action must be visually secondary and must not resemble the primary Continue action.
+- The layout must remain usable on mobile: icon tiles wrap cleanly, required fields stack, and setup cards do not overflow horizontally.
+- Preserve the current behavior: multiple setups coexist, labels remain sequential after removal, each setup validates independently, incomplete setups block progression, and optional equipment does not block completion.
+- The empty state and setup cards must use the existing RealDop visual system (paper background, ink, orange accent, rounded cards, strong typography) rather than browser-default controls.
+
+## 17. Change log
 
 | Version | Date | Change |
 |---|---|---|
+| 1.5 | 2026-12-29 | Added visual custom setup builder requirements: designed empty state, setup cards, required-field panels, selectable optional-equipment icon tiles, accessible labels, and responsive styling. |
 | 1.4 | 2026-12-29 | Defined snowboard/ski setup composition, distinct boot types, structured product attributes, independent setup validation states, and required-field blocking behavior. |
 | 1.3 | 2026-12-29 | Clarified one primary action per booking stage, consistent back-navigation placement, and replacement (not stacking) of the booking modal with the final confirmation view; specified centered calendar navigation arrows. |
 | 1.2 | 2026-12-28 | Replaced separate pickup/return date controls with a single calendar supporting drag range selection and one-day selection; added month/year navigation, confirmation/cancellation, and touch-accessible selection requirements. |
