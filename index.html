@@ -381,10 +381,24 @@ function chooseCatalogProduct(category,name){window.catalogSelection=name;if(['J
   if(!button)return;
   const dateVisible=document.getElementById('bookingDateStage').style.display!=='none';
   const browseVisible=document.getElementById('bookingBrowseStage').style.display!=='none';
-  button.style.display=(dateVisible||browseVisible)?'inline-flex':'none';
-  button.textContent=dateVisible?'← Back to rental type':'← Back to dates';
+  const detailsVisible=document.getElementById('p2').style.display!=='none';
+  const reviewVisible=document.getElementById('p3').style.display!=='none';
+  button.style.display=(dateVisible||browseVisible||detailsVisible||reviewVisible)?'inline-flex':'none';
+  button.textContent=reviewVisible?'← Back to your details':(dateVisible?'← Back to rental type':'← Back to dates');
  }
  function goBackBookingStage(){
+  // Booking-step navigation takes priority over the hidden browse/date stage underneath it.
+  if(step===3){next(2);updateBookingStageBack();return;}
+  if(step===2){
+   step=1;
+   document.getElementById('p1').style.display='block';
+   document.getElementById('p2').style.display='none';
+   document.getElementById('p3').style.display='none';
+   [1,2,3].forEach(i=>document.getElementById('st'+i).classList.toggle('active',i<=1));
+   backToDates();
+   updateBookingStageBack();
+   return;
+  }
   if(document.getElementById('bookingBrowseStage').style.display!=='none')backToDates();
   else if(document.getElementById('bookingDateStage').style.display!=='none')backToMethod();
   updateBookingStageBack();
