@@ -388,6 +388,7 @@ function fmtCatalogMoney(n){return Number(n).toLocaleString('en-US')+' AMD'}
 function catalogSizeLabel(category){return /Snowboards|Skis/.test(category)?'Length':/Boots/.test(category)?'Boot size':/Jackets|Pants|Snowsuits|Sets/.test(category)?'Clothing size':category==='Helmets'?'Helmet size':/Bindings/.test(category)?'Binding size':category==='Poles'?'Pole length':'Size'}
 function chooseCatalogProduct(index){const product=realDopProducts[Number(index)];if(!product)return;if(!catalogRentalDates.start||!catalogRentalDates.end){pendingCatalogProductIndex=Number(index);catalogDateEditMode=false;rentalOrder=createRentalOrder('build');rentalOrder.dates={start:catalogRentalDates.start||null,end:catalogRentalDates.end||null};openBooking();document.getElementById('bookingMethodStage').style.display='none';document.getElementById('bookingDateStage').style.display='block';document.getElementById('bookingBrowseStage').style.display='none';calendarDraft={start:catalogRentalDates.start,end:catalogRentalDates.end};renderCalendar();updateBookingStageBack();return}openCatalogProductConfig(Number(index))}
 function openCatalogProductDetails(index){const product=realDopProducts[index];if(!product)return;const rate=getProductDailyRate(product),options=catalogSizeOptions[product.cat]||['One size'];document.getElementById('catalogDetailsImage').src=product.img;document.getElementById('catalogDetailsImage').alt=product.name;document.getElementById('catalogDetailsEyebrow').textContent=product.brand+' / '+product.cat;document.getElementById('catalogDetailsTitle').textContent=product.name;document.getElementById('catalogDetailsVariant').textContent=product.variant||'';document.getElementById('catalogDetailsMeta').innerHTML='<span><strong>Category:</strong> '+escapeCatalog(product.cat)+'</span><span><strong>Available size options:</strong> '+options.map(escapeCatalog).join(', ')+'</span>'+(product.variant?'<span><strong>Variant:</strong> '+escapeCatalog(product.variant)+'</span>':'');document.getElementById('catalogDetailsPrice').textContent=rate?fmtCatalogMoney(rate)+' / item / day':'Price to be confirmed';catalogConfigProductIndex=Number(index);document.getElementById('catalogDetailsScrim').classList.add('open');document.getElementById('catalogDetailsModal').classList.add('open');document.body.style.overflow='hidden'}
+window.openCatalogProductDetails=openCatalogProductDetails;
 function closeCatalogProductDetails(){document.getElementById('catalogDetailsScrim').classList.remove('open');document.getElementById('catalogDetailsModal').classList.remove('open');if(!document.getElementById('catalogConfigModal').classList.contains('open')&&!document.getElementById('catalogBasketDrawer').classList.contains('open')&&!document.getElementById('backdrop').classList.contains('open'))document.body.style.overflow='';}
 function chooseFromProductDetails(){const index=catalogConfigProductIndex;closeCatalogProductDetails();if(index!==null&&index!==undefined)openCatalogProductConfig(index)}
 function openCatalogProductConfig(index,lineId=null){const product=realDopProducts[index];if(!product)return;catalogConfigProductIndex=index;catalogEditingLineId=lineId;const line=lineId?catalogBasket.find(x=>x.id===lineId):null;document.getElementById('catalogConfigImage').src=product.img;document.getElementById('catalogConfigImage').alt=product.name;document.getElementById('catalogConfigEyebrow').textContent=product.brand+' / '+product.cat;document.getElementById('catalogConfigTitle').textContent=product.name;document.getElementById('catalogConfigVariant').textContent=product.variant||'';const options=catalogSizeOptions[product.cat]||['One size'],label=catalogSizeLabel(product.cat);document.getElementById('catalogConfigFields').innerHTML='<div class="catalog-config-field"><label for="catalogConfigSize">'+escapeCatalog(label)+'</label><select id="catalogConfigSize" required><option value="">Choose '+escapeCatalog(label.toLowerCase())+'</option>'+options.map(x=>'<option value="'+escapeCatalog(x)+'" '+(line&&line.size===x?'selected':'')+'>'+escapeCatalog(x)+'</option>').join('')+'</select></div><div class="catalog-config-field"><label for="catalogConfigQuantity">Quantity</label><input id="catalogConfigQuantity" type="number" min="1" max="20" step="1" value="'+(line?line.quantity:1)+'"/></div>';const rate=getProductDailyRate(product);document.getElementById('catalogConfigPrice').textContent=rate?fmtCatalogMoney(rate)+' / item / day':'Price to be confirmed';document.getElementById('catalogConfigSubmit').textContent=line?'Save changes':'Add to basket →';document.getElementById('catalogConfigScrim').classList.add('open');document.getElementById('catalogConfigModal').classList.add('open');document.body.style.overflow='hidden'}
@@ -685,6 +686,27 @@ window.renderCatalog=renderCatalog;
 window.filterCatalog=function(c){catalogFilter=c;catalogSubfilter=(c==='Snowboards'||c==='Skis')?c:'All';catalogLimit=12;renderCatalog();
 renderCatalogBasket();};
 window.filterCategoryGroup=function(group){window.filterCatalog(group);const section=document.getElementById('products');if(section)section.scrollIntoView({behavior:'smooth',block:'start'});};
+// Delegate product-detail clicks from the live catalog grid.
+const liveProductGrid=document.getElementById('realProducts');
+if(liveProductGrid){
+  liveProductGrid.addEventListener('click',function(event){
+    const trigger=event.target.closest('.catalog-product-title, .product .photo');
+    if(!trigger)return;
+    const card=trigger.closest('.product');
+    const button=card&&card.querySelector('.prodfoot button[onclick]');
+    const match=button&&button.getAttribute('onclick').match(/chooseCatalogProduct\((\d+)\)/);
+    if(match&&typeof window.openCatalogProductDetails==='function'){
+      event.preventDefault();
+      window.openCatalogProductDetails(Number(match[1]));
+    }
+  });
+  liveProductGrid.addEventListener('keydown',function(event){
+    if((event.key==='Enter'||event.key===' ')&&event.target.matches('.catalog-product-title, .product .photo')){
+      event.preventDefault();
+      event.target.click();
+    }
+  });
+}
 const catalogFilterHost=document.getElementById('catalogFilters');
 catalogFilterHost.addEventListener('click',function(event){const b=event.target.closest('[data-filter]');if(b)window.filterCatalog(b.getAttribute('data-filter'));});
 const subfilterHost=document.getElementById('catalogSubfilters');
