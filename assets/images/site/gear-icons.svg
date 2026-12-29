@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg">
+<symbol id="snowboard" viewBox="0 0 64 64"><path d="M46 5c8 3 11 10 8 19L18 57C10 60 4 55 7 47L39 8c2-3 4-4 7-3Z M15 36l13 13M24 27l13 13" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="skis" viewBox="0 0 64 64"><path d="M17 5c5 0 7 3 6 8L14 56c-1 4-4 5-7 3-3-2-3-4-2-8L14 10c1-3 1-5 3-5ZM45 5c5 0 7 3 6 8l-9 43c-1 4-4 5-7 3-3-2-3-4-2-8l9-41c1-3 1-5 3-5Z M10 25l9 2M38 25l9 2M7 40l9 2M35 40l9 2" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></symbol>
+<symbol id="snowboard-bindings" viewBox="0 0 64 64"><path d="M8 45 35 18l8 8-27 27c-5 4-12 0-8-8ZM29 54h27M39 15l9-9 10 10-9 9M17 40l7 7M36 26l10 10" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ski-bindings" viewBox="0 0 64 64"><path d="M7 46 47 8c5-4 11 2 7 7L15 54c-5 4-11-3-8-8ZM13 42l9 9M40 14l9 9M8 53h20" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ski-boots" viewBox="0 0 64 64"><path d="M19 6h18l3 19 9 9 9 4v14H8v-8l7-7 4-31Z M18 17h21M17 26h23M15 37h27M10 52h48" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="snowboard-boots" viewBox="0 0 64 64"><path d="M13 6h17l3 20 8 9 12 6 4 7v7H7v-8l7-9 3-32Z M17 17h15M16 27h17M13 38h25M9 50h47" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="helmet" viewBox="0 0 64 64"><path d="M7 37C7 20 18 8 33 8s25 12 25 29v6H7v-6Z M7 37h51M17 43v7c8 7 23 8 31 0v-7" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="goggles" viewBox="0 0 64 64"><path d="M5 19h54l-4 27H38l-6-9-7 9H9L5 19Z M12 19l4-7h32l4 7M17 25l-2 14h10l7-8 7 8h10l-2-14" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="ski-poles" viewBox="0 0 64 64"><path d="m16 6 15 52M48 6 33 58M11 10l10-4M43 6l10 4M28 52l-7 4M36 52l7 4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+<symbol id="clothing" viewBox="0 0 64 64"><path d="m20 8 12-4 12 4 12 12-8 9-5-5v34H21V24l-5 5-8-9L20 8Z M25 7c1 8 13 8 14 0M32 18v40" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
