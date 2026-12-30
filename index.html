@@ -94,7 +94,7 @@
 .calendar-top button{border:1px solid #e1e2dc;background:#f6f6f2;border-radius:7px;width:32px;height:30px;font-size:20px;line-height:1;color:#171918}
 .calendar-weekdays,.calendar-days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
 .calendar-weekdays span{text-align:center;font-size:9px;font-weight:800;color:#788078;padding:5px 0}
-.calendar-day{border:0;background:transparent;border-radius:7px;min-height:36px;color:#171918;font-size:11px}
+.calendar-day{border:0;background:transparent;border-radius:7px;min-height:36px;color:#171918;font-size:11px}.calendar-days{touch-action:pan-y;overscroll-behavior-x:contain;user-select:none;-webkit-user-select:none}.calendar-day{touch-action:pan-y;-webkit-tap-highlight-color:transparent}
 .calendar-day:hover:not(:disabled){background:#f7e8df}
 .calendar-day.outside{color:#b9beb8}
 .calendar-day:disabled{color:#c9ccc7;cursor:not-allowed}
@@ -519,9 +519,10 @@ window.chooseCatalogProduct=chooseCatalogProduct;window.toggleCatalogBasket=togg
   // Keyboard activation fallback: one activation selects a one-day rental.
   calendarAnchor='';setCalendarDraft(iso,iso);
  }
- function startCalendarDrag(iso,event){if(event.button!==undefined&&event.button!==0)return;calendarPointer=true;calendarDrag=true;calendarAnchor=iso;setCalendarDraft(iso,iso)}
+ function startCalendarDrag(iso,event){if(event.button!==undefined&&event.button!==0)return;if(event.pointerType==='touch'){event.preventDefault()}calendarPointer=true;calendarDrag=true;calendarAnchor=iso;setCalendarDraft(iso,iso);if(event.currentTarget&&event.pointerId!==undefined&&event.currentTarget.setPointerCapture){try{event.currentTarget.setPointerCapture(event.pointerId)}catch(e){}}}
  function moveCalendarDrag(iso){if(calendarDrag&&calendarPointer){let a=calendarAnchor;setCalendarDraft(a<iso?a:iso,a<iso?iso:a)}}
  function endCalendarDrag(){calendarDrag=false;calendarPointer=false;if(calendarDraft.start&&calendarDraft.end)calendarAnchor=''}
+ document.addEventListener('pointerup',endCalendarDrag,{passive:true});document.addEventListener('pointercancel',endCalendarDrag,{passive:true});
  function cancelCalendarSelection(){calendarDraft={start:document.getElementById('start').value,end:document.getElementById('end').value};calendarAnchor='';renderCalendar()}
  function confirmCalendarSelection(){if(!calendarDraft.start||!calendarDraft.end){toast('Select a date or a date range first.');return}document.getElementById('start').value=calendarDraft.start;document.getElementById('end').value=calendarDraft.end;syncOrderDates();syncDateTiles();update();continueToBrowse()}
  function renderCalendar(){
